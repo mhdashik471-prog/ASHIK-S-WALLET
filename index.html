@@ -83,8 +83,6 @@
   .user-chip { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; color: #0f172a; }
   .user-chip img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); }
   .header-actions { display: flex; align-items: center; gap: 8px; }
-  .fs-btn { background: #e2e8f0; color: #1e293b; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .fs-btn:hover { background: #cbd5e1; }
   .logout-btn { background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .logout-btn:hover { background: #fecaca; }
 
@@ -269,7 +267,7 @@
         </div>
       </div>
       <div class="login-error" id="loginError"></div>
-      <button type="submit" class="submit-btn" id="loginBtn">Login to Dashboard</button>
+      <button type="submit" class="submit-btn" id="loginBtn">Login</button>
     </form>
   </div>
 </div>
@@ -283,7 +281,6 @@
       <span id="headerName">Ashik's Wallet</span>
     </div>
     <div class="header-actions">
-      <button type="button" class="fs-btn" id="fsToggleBtn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
       <button type="button" class="logout-btn" onclick="logout()">Logout</button>
     </div>
   </div>
@@ -507,25 +504,6 @@
     }
   }
 
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      enableAutoFullscreen();
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-      }
-    }
-  }
-
-  document.addEventListener('fullscreenchange', () => {
-    const btn = document.getElementById('fsToggleBtn');
-    if (btn) {
-      btn.innerText = document.fullscreenElement ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
-    }
-  });
-
   document.addEventListener('click', enableAutoFullscreen, { once: true });
   document.addEventListener('keydown', enableAutoFullscreen, { once: true });
 
@@ -581,7 +559,7 @@
     .then(res => res.json())
     .then(data => {
       btn.disabled = false;
-      btn.innerText = "Login to Dashboard";
+      btn.innerText = "Login";
 
       if (data.status === 'authenticated') {
         const finalPhoto = data.photoUrl || DEFAULT_PHOTO;
@@ -596,7 +574,7 @@
     })
     .catch(err => {
       btn.disabled = false;
-      btn.innerText = "Login to Dashboard";
+      btn.innerText = "Login";
       errEl.innerText = "Connection error. Please verify Apps Script deployment.";
     });
   });
