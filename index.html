@@ -17,8 +17,32 @@
     --border: #e2e8f0;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); margin: 0; padding: 16px; color: #1e293b; }
-  .container { max-width: 820px; margin: 0 auto; }
+  body {
+    background: var(--bg);
+    margin: 0;
+    padding: 16px;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: background 0.3s ease;
+  }
+  /* Dashboard Background Image after Login */
+  body.dashboard-bg {
+    background-color: #0f172a;
+    background-image: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.55)), url('https://lh3.googleusercontent.com/d/10QBr91JzDrFQoTJFW09waSl9d0Ffemd1');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+  .container {
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+  }
 
   /* Center Loading Overlay */
   .loading-overlay {
@@ -55,6 +79,7 @@
 
   /* Login Overlay Screen */
   .login-wrapper {
+    width: 100%;
     min-height: 90vh;
     display: flex;
     align-items: center;
@@ -108,10 +133,12 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 14px;
-    background: var(--card);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
     padding: 10px 14px;
     border-radius: 12px;
     border: 1px solid var(--border);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
   }
   .user-chip { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; color: #0f172a; }
   .user-chip img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); }
@@ -121,13 +148,29 @@
 
   /* Top Balance Cards */
   .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-  .b-card { background: var(--card); padding: 14px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); text-align: center; border: 1px solid var(--border); }
-  .b-card.total { background: var(--primary); color: #fff; border: none; }
+  .b-card {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    padding: 14px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .b-card.total { background: var(--primary); color: #fff; border: 1px solid rgba(255,255,255,0.15); }
   .b-label { font-size: 11px; opacity: 0.8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
   .b-val { font-size: 18px; font-weight: 700; }
 
   /* Card Container */
-  .card { background: var(--card); padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; border: 1px solid var(--border); }
+  .card {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
   .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
 
   /* Collapsible History Header */
@@ -280,7 +323,7 @@
   #printArea { display: none; }
 
   @media print {
-    body { background: #fff; padding: 0; margin: 0; }
+    body { background: #fff !important; background-image: none !important; padding: 0; margin: 0; display: block; }
     #loginScreen, #appDashboard, #editModal, #billViewerModal, #loadingOverlay { display: none !important; }
     #printArea {
       display: block !important;
@@ -575,7 +618,7 @@
 <div id="printArea"></div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5_cQhuQer1eHSxULislUbzbibs6weoWT40juCoj6IJRH0Y7XDjnyGXNyEXKhmWS4l/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycqcfgxi3_ru5mA9h518Z_liZ3NlNzpbdmnPcJLzPuQ73dMqmQRdHMUklSX-ifEiEG/exec";
   const DEFAULT_PHOTO = "https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2";
   const LOADER_DURATION = 500; // 0.5 seconds
 
@@ -645,18 +688,30 @@
   document.addEventListener('click', enableAutoFullscreen, { once: true });
   document.addEventListener('keydown', enableAutoFullscreen, { once: true });
 
+  function applyPayloadToUI(data) {
+    document.getElementById('cashBal').innerText = formatINR(data.cashBalance);
+    document.getElementById('upiBal').innerText = formatINR(data.upiBalance);
+    document.getElementById('totalBal').innerText = formatINR(data.totalBalance);
+    allTransactions = data.transactions || [];
+    
+    if (data.sources) updateSourceDatalist(data.sources);
+    if (data.people) updatePeopleDatalist(data.people);
+    
+    renderLoanLedger();
+    applyFilter();
+  }
+
   function checkAuthSession() {
     const savedAuth = sessionStorage.getItem("ashik_finance_auth");
     if (savedAuth) {
       const authData = JSON.parse(savedAuth);
-      showDashboard(authData.photoUrl || DEFAULT_PHOTO, authData.displayName);
+      showDashboard(authData.photoUrl || DEFAULT_PHOTO, authData.displayName, null);
     } else {
-      // Show 0.5s loading screen on page load/refresh
       runWithLoader("Please wait", LOADER_DURATION);
     }
   }
 
-  function showDashboard(photoUrl, displayName) {
+  function showDashboard(photoUrl, displayName, initialPayload = null) {
     if (photoUrl) {
       document.getElementById('headerPhoto').src = photoUrl;
       document.getElementById('loginPhoto').src = photoUrl;
@@ -664,14 +719,21 @@
     if (displayName) {
       document.getElementById('headerName').innerText = displayName + "'s Wallet";
     }
+    document.body.classList.add('dashboard-bg');
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('appDashboard').classList.remove('hidden');
-    loadData(true);
+
+    if (initialPayload) {
+      applyPayloadToUI(initialPayload);
+    } else {
+      loadData(true);
+    }
   }
 
   function logout() {
     runWithLoader("Please wait", LOADER_DURATION, () => {
       sessionStorage.removeItem("ashik_finance_auth");
+      document.body.classList.remove('dashboard-bg');
       document.getElementById('loginPass').value = "";
       document.getElementById('loginPass').type = "password";
       document.getElementById('loginError').innerText = "";
@@ -680,6 +742,7 @@
     });
   }
 
+  // Single-Step Login & Data Load Request
   document.getElementById('loginForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const btn = document.getElementById('loginBtn');
@@ -712,7 +775,7 @@
           photoUrl: finalPhoto,
           displayName: data.displayName
         }));
-        showDashboard(finalPhoto, data.displayName);
+        showDashboard(finalPhoto, data.displayName, data);
       } else {
         errEl.innerText = data.message || "Invalid Username or Password";
       }
@@ -1142,16 +1205,7 @@
     Promise.all([req, minDelay])
       .then(([data]) => {
         if (withOverlay) hideLoader();
-        document.getElementById('cashBal').innerText = formatINR(data.cashBalance);
-        document.getElementById('upiBal').innerText = formatINR(data.upiBalance);
-        document.getElementById('totalBal').innerText = formatINR(data.totalBalance);
-        allTransactions = data.transactions || [];
-        
-        if (data.sources) updateSourceDatalist(data.sources);
-        if (data.people) updatePeopleDatalist(data.people);
-        
-        renderLoanLedger();
-        applyFilter();
+        applyPayloadToUI(data);
       })
       .catch(err => {
         if (withOverlay) hideLoader();
@@ -1495,6 +1549,7 @@
     document.getElementById('editModal').classList.add('hidden');
   }
 
+  // Fast Image Compression (800px max, 0.55 JPEG quality)
   function processBillFile(file) {
     return new Promise((resolve) => {
       if (!file) return resolve(null);
@@ -1518,7 +1573,7 @@
         reader.onload = (event) => {
           const img = new Image();
           img.onload = () => {
-            const MAX_DIM = 1000;
+            const MAX_DIM = 800;
             let width = img.width;
             let height = img.height;
 
@@ -1538,7 +1593,7 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
 
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.55);
             const cleanName = file.name.replace(/\.[^/.]+$/, "") + ".jpg";
             resolve({
               base64: compressedDataUrl.split(',')[1],
@@ -1558,6 +1613,7 @@
     });
   }
 
+  // Single-Request Update
   document.getElementById('editForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const btn = document.getElementById('updateBtn');
@@ -1590,11 +1646,11 @@
     }).then(res => res.json());
 
     Promise.all([req, minDelay])
-    .then(() => {
+    .then(([data]) => {
       hideLoader();
       btn.disabled = false;
       closeEditModal();
-      loadData(false);
+      if (data && data.transactions) applyPayloadToUI(data);
     })
     .catch(err => {
       hideLoader();
@@ -1603,6 +1659,7 @@
     });
   });
 
+  // Single-Request Delete
   function handleDelete(btn, rowNumber) {
     if (!btn.classList.contains('confirm')) {
       btn.classList.add('confirm');
@@ -1629,9 +1686,9 @@
     }).then(res => res.json());
 
     Promise.all([req, minDelay])
-    .then(() => {
+    .then(([data]) => {
       hideLoader();
-      loadData(false);
+      if (data && data.transactions) applyPayloadToUI(data);
     })
     .catch(err => {
       hideLoader();
@@ -1642,6 +1699,7 @@
     });
   }
 
+  // Single-Request Save (Immediately updates UI from POST response)
   document.getElementById('txForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const btn = document.getElementById('saveBtn');
@@ -1690,13 +1748,13 @@
     }).then(res => res.json());
 
     Promise.all([req, minDelay])
-    .then(() => {
+    .then(([data]) => {
       hideLoader();
       document.getElementById('entriesContainer').innerHTML = "";
       addEntryRow();
       btn.disabled = false;
       updateRowControls();
-      loadData(false);
+      if (data && data.transactions) applyPayloadToUI(data);
       const firstSource = document.querySelector('#entriesContainer .f-source');
       if (firstSource) firstSource.focus();
     })
