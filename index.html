@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ashik - Personal Finance Tracker</title>
+<title>Ashik - Personal Finance & Loan Tracker</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -50,6 +50,23 @@
   .login-title { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 4px; }
   .login-sub { font-size: 12px; color: #64748b; margin-bottom: 22px; }
   .login-group { text-align: left; margin-bottom: 14px; }
+  .password-wrapper { position: relative; }
+  .password-wrapper input { padding-right: 38px; }
+  .eye-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+  }
+  .eye-btn:hover { color: #0f172a; }
   .login-error { color: #dc2626; font-size: 12px; font-weight: 600; margin-bottom: 12px; min-height: 16px; }
 
   /* App Header */
@@ -65,6 +82,9 @@
   }
   .user-chip { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; color: #0f172a; }
   .user-chip img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .fs-btn { background: #e2e8f0; color: #1e293b; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .fs-btn:hover { background: #cbd5e1; }
   .logout-btn { background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .logout-btn:hover { background: #fecaca; }
 
@@ -238,10 +258,18 @@
       </div>
       <div class="login-group">
         <label>Password</label>
-        <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" required>
+        <div class="password-wrapper">
+          <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" required>
+          <button type="button" class="eye-btn" id="togglePassBtn" onclick="togglePasswordVisibility()" title="Show/Hide Password">
+            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="login-error" id="loginError"></div>
-      <button type="submit" class="submit-btn" id="loginBtn">Login</button>
+      <button type="submit" class="submit-btn" id="loginBtn">Login to Dashboard</button>
     </form>
   </div>
 </div>
@@ -254,7 +282,10 @@
       <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
       <span id="headerName">Ashik's Wallet</span>
     </div>
-    <button type="button" class="logout-btn" onclick="logout()">Logout</button>
+    <div class="header-actions">
+      <button type="button" class="fs-btn" id="fsToggleBtn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+      <button type="button" class="logout-btn" onclick="logout()">Logout</button>
+    </div>
   </div>
 
   <!-- Live Balances -->
@@ -295,7 +326,7 @@
     </form>
   </div>
 
-  <!-- Person-Wise Loan & Debt Ledger (Visible ONLY when Loan tab is active) -->
+  <!-- Person-Wise Loan & Debt Ledger -->
   <div class="card hidden" id="loanCard">
     <div class="section-title">
       <span>🤝 Pending Loans & Debts</span>
@@ -447,6 +478,57 @@
   let isHistoryOpen = false;
   const MAX_ROWS = 5;
 
+  function togglePasswordVisibility() {
+    const passInput = document.getElementById('loginPass');
+    const eyeIcon = document.getElementById('eyeIcon');
+    if (passInput.type === 'password') {
+      passInput.type = 'text';
+      eyeIcon.innerHTML = `
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+      `;
+    } else {
+      passInput.type = 'password';
+      eyeIcon.innerHTML = `
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      `;
+    }
+  }
+
+  function enableAutoFullscreen() {
+    const elem = document.documentElement;
+    if (!document.fullscreenElement) {
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().catch(() => {});
+      } else if (elem.webkitRequestFullscreen) {
+        elem.webkitRequestFullscreen();
+      }
+    }
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      enableAutoFullscreen();
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    const btn = document.getElementById('fsToggleBtn');
+    if (btn) {
+      btn.innerText = document.fullscreenElement ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
+    }
+  });
+
+  document.addEventListener('click', enableAutoFullscreen, { once: true });
+  document.addEventListener('keydown', enableAutoFullscreen, { once: true });
+
   function checkAuthSession() {
     const savedAuth = sessionStorage.getItem("ashik_finance_auth");
     if (savedAuth) {
@@ -471,6 +553,7 @@
   function logout() {
     sessionStorage.removeItem("ashik_finance_auth");
     document.getElementById('loginPass').value = "";
+    document.getElementById('loginPass').type = "password";
     document.getElementById('loginError').innerText = "";
     document.getElementById('appDashboard').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
@@ -562,9 +645,9 @@
   ];
 
   function updateSourceDatalist(sheetSources = []) {
-    let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources") || "[]");
+    let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources_v2") || "[]");
     const combined = Array.from(new Set([...defaultSources, ...savedSources, ...sheetSources]));
-    localStorage.setItem("custom_finance_sources", JSON.stringify(combined));
+    localStorage.setItem("custom_finance_sources_v2", JSON.stringify(combined));
 
     const datalist = document.getElementById("sourceList");
     datalist.innerHTML = combined.map(src => `<option value="${src}">`).join("");
@@ -590,10 +673,10 @@
         updatePeopleDatalist();
       }
     } else {
-      let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources") || "[]");
+      let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources_v2") || "[]");
       if (!savedSources.includes(clean)) {
         savedSources.push(clean);
-        localStorage.setItem("custom_finance_sources", JSON.stringify(savedSources));
+        localStorage.setItem("custom_finance_sources_v2", JSON.stringify(savedSources));
         updateSourceDatalist();
       }
     }
@@ -644,7 +727,7 @@
       return {
         modeLabel: "Payment Mode",
         sourceLabel: type === 'Income' ? "Income Source" : "Expense Category",
-        sourcePlaceholder: type === 'Income' ? "Inc?" : "Exp?",
+        sourcePlaceholder: type === 'Income' ? "Salary, T spot, B&B..." : "Meels, Shawarma, Falafel...",
         sourceDefault: "",
         listId: "sourceList",
         modeOptions: `
@@ -775,14 +858,13 @@
     return "₹" + Number(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
   }
 
-  // Comprehensive Food Detection (Excludes "4 home" / "for home")
   function isFoodExpense(source) {
     if (!source) return false;
     const s = source.toLowerCase().trim();
     if (s.includes('4 home') || s.includes('4home') || s.includes('for home')) return false;
 
     const foodKeywords = [
-      'food', 'meal', 'meals', 'lunch', 'dinner', 'breakfast', 'tiffin', 'brunch', 'supper',
+      'food', 'meal', 'meals', 'meels', 'lunch', 'dinner', 'breakfast', 'tiffin', 'brunch', 'supper',
       'hotel', 'restaurant', 'cafe', 'cafeteria', 'canteen', 'mess', 'thattukada', 'bakery', 'coolbar', 'cool bar',
       'eat', 'eating', 'dining', 'treat', 'party', 'zomato', 'swiggy',
       'shawarma', 'shavarma', 'falafel', 'falafeel', 'hummus', 'kubboos', 'kuboos', 'rumali',
@@ -1037,7 +1119,6 @@
     }).join('');
   }
 
-  // Edit Modal Controls
   function updateEditModeOptions(selectedMode = null) {
     const type = document.getElementById('editType').value;
     const cfg = getRowConfig(type);
