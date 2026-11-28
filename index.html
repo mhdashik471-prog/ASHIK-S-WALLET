@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ashik - Personal Finance Tracker</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #0f172a;
+    --income: #16a34a;
+    --expense: #dc2626;
+    --transfer: #d97706;
+    --loan: #7c3aed;
+    --accent: #2563eb;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); margin: 0; padding: 16px; color: #1e293b; }
+  .container { max-width: 800px; margin: 0 auto; }
+
+  /* Login Overlay Screen */
+  .login-wrapper {
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .login-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 380px;
+    padding: 32px 26px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .profile-avatar {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+    margin: 0 auto 12px;
+    display: block;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+  }
+  .login-title { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 4px; }
+  .login-sub { font-size: 12px; color: #64748b; margin-bottom: 22px; }
+  .login-group { text-align: left; margin-bottom: 14px; }
+  .login-error { color: #dc2626; font-size: 12px; font-weight: 600; margin-bottom: 12px; min-height: 16px; }
+
+  /* App Header */
+  .top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    background: var(--card);
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .user-chip { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; color: #0f172a; }
+  .user-chip img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); }
+  .logout-btn { background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .logout-btn:hover { background: #fecaca; }
+
+  /* Top Balance Cards */
+  .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .b-card { background: var(--card); padding: 14px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); text-align: center; border: 1px solid var(--border); }
+  .b-card.total { background: var(--primary); color: #fff; border: none; }
+  .b-label { font-size: 11px; opacity: 0.8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
+  .b-val { font-size: 18px; font-weight: 700; }
+
+  /* Card Container */
+  .card { background: var(--card); padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; border: 1px solid var(--border); }
+  .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Collapsible History Header */
+  .history-toggle-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+  }
+  .history-toggle-header:hover .toggle-indicator { color: var(--accent); }
+  .toggle-indicator { font-size: 12px; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 5px 10px; border-radius: 6px; }
+
+  /* Type Toggle Buttons */
+  .type-toggle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .type-btn { padding: 10px 6px; border: 2px solid var(--border); background: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.15s; }
+  .type-btn.active.inc { border-color: var(--income); background: #dcfce7; color: var(--income); }
+  .type-btn.active.exp { border-color: var(--expense); background: #fee2e2; color: var(--expense); }
+  .type-btn.active.trn { border-color: var(--transfer); background: #fef3c7; color: var(--transfer); }
+  .type-btn.active.lon { border-color: var(--loan); background: #ede9fe; color: var(--loan); }
+
+  /* Entry Row Block */
+  .entry-row { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 10px; position: relative; }
+  .entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
+  .remove-row-btn { background: #fee2e2; color: #dc2626; border: none; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .remove-row-btn:hover { background: #fecaca; }
+
+  /* Form Elements */
+  label { display: block; font-size: 10px; font-weight: 700; margin-bottom: 3px; color: #475569; text-transform: uppercase; letter-spacing: 0.3px; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; outline: none; background: #fff; }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15); }
+  
+  .grid-top { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin-bottom: 8px; }
+  .grid-bottom { display: grid; grid-template-columns: 1.4fr 1fr 1.4fr; gap: 10px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  .action-bar { display: flex; gap: 10px; margin-top: 8px; }
+  .add-row-btn { padding: 12px 14px; background: #e2e8f0; color: #1e293b; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .add-row-btn:hover { background: #cbd5e1; }
+  .add-row-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .submit-btn { flex: 1; padding: 12px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; }
+  .submit-btn:hover { background: #1d4ed8; }
+  .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+  /* Loan Ledger Card */
+  .loan-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .lt-box { padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
+  .lt-box.rec { background: #f0fdf4; border-color: #bbf7d0; }
+  .lt-box.pay { background: #fef2f2; border-color: #fecaca; }
+  .lt-lbl { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
+  .lt-amt { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+  .person-list { display: flex; flex-direction: column; gap: 8px; }
+  .person-item { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+  .p-name { font-weight: 700; font-size: 14px; color: #0f172a; cursor: pointer; text-decoration: underline dotted #94a3b8; }
+  .p-name:hover { color: var(--accent); }
+  .p-status { font-size: 11px; font-weight: 600; }
+  .p-right { display: flex; align-items: center; gap: 10px; }
+  .settle-btn { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .settle-btn:hover { background: #ddd6fe; }
+
+  /* Search & Filter */
+  .search-box { margin-bottom: 10px; position: relative; }
+  .search-box input { padding-left: 34px; background: #f8fafc; padding-top: 10px; padding-bottom: 10px; }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #64748b; }
+
+  .filter-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #f8fafc; padding: 10px; border-radius: 8px; margin: 12px 0; border: 1px solid var(--border); text-align: center; }
+  .fs-label { font-size: 11px; color: #64748b; font-weight: 600; }
+  .fs-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .btn-small { padding: 6px 10px; font-size: 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 600; color: #334155; }
+  .btn-small:hover { background: #f1f5f9; }
+
+  /* Transactions List */
+  .tx-list { max-height: 480px; overflow-y: auto; }
+  .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 6px; border-bottom: 1px solid #f1f5f9; gap: 10px; }
+  .tx-item:last-child { border-bottom: none; }
+  .tx-left { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .tx-source { font-weight: 600; font-size: 14px; color: #0f172a; }
+  .tx-meta { font-size: 12px; color: #64748b; }
+  .tx-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .tx-amt { font-weight: 700; font-size: 15px; text-align: right; white-space: nowrap; margin-right: 4px; }
+  .inc-text { color: var(--income); }
+  .exp-text { color: var(--expense); }
+  .trn-text { color: var(--transfer); }
+  .lon-text { color: var(--loan); }
+  .badge { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; color: #334155; margin-left: 4px; }
+  .food-badge { background: #ffedd5; color: #c2410c; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-left: 4px; }
+  .loan-badge { background: #ede9fe; color: #6d28d9; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-left: 4px; }
+
+  /* Action Buttons (Edit & Delete) */
+  .edit-btn { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+  .edit-btn:hover { background: #dbeafe; }
+
+  .del-btn { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+  .del-btn:hover { background: #ffe4e6; }
+  .del-btn.confirm { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .del-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Edit Modal Overlay */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+  }
+  .modal-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 460px;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 20px 30px rgba(0,0,0,0.18);
+    border: 1px solid var(--border);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .modal-header h3 { margin: 0; font-size: 16px; color: #0f172a; }
+  .close-modal { background: none; border: none; font-size: 20px; color: #64748b; cursor: pointer; font-weight: 700; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .modal-group { margin-bottom: 10px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .cancel-btn { flex: 1; padding: 11px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .cancel-btn:hover { background: #e2e8f0; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 580px) {
+    .grid-bottom { grid-template-columns: 1fr; }
+    .type-toggle { grid-template-columns: repeat(2, 1fr); }
+    .modal-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN VIEW -->
+<div class="login-wrapper" id="loginScreen">
+  <div class="login-card">
+    <img id="loginPhoto" class="profile-avatar" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik Profile">
+    <h2 class="login-title">Welcome, Ashik</h2>
+    <p class="login-sub">Personal Finance & Loan Management</p>
+
+    <form id="loginForm">
+      <div class="login-group">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" required>
+      </div>
+      <div class="login-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" required>
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button type="submit" class="submit-btn" id="loginBtn">Login</button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD VIEW -->
+<div class="container hidden" id="appDashboard">
+  <!-- Top Profile & Logout Bar -->
+  <div class="top-header">
+    <div class="user-chip">
+      <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
+      <span id="headerName">Ashik's Wallet</span>
+    </div>
+    <button type="button" class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Live Balances -->
+  <div class="balance-grid">
+    <div class="b-card">
+      <div class="b-label">Cash in Hand</div>
+      <div class="b-val" id="cashBal">₹0</div>
+    </div>
+    <div class="b-card">
+      <div class="b-label">UPI / Bank</div>
+      <div class="b-val" id="upiBal">₹0</div>
+    </div>
+    <div class="b-card total">
+      <div class="b-label">Total Balance</div>
+      <div class="b-val" id="totalBal">₹0</div>
+    </div>
+  </div>
+
+  <!-- Multi-Transaction Entry Form -->
+  <div class="card">
+    <div class="type-toggle">
+      <button type="button" class="type-btn active inc" id="btnInc" onclick="setType('Income')">+ Income</button>
+      <button type="button" class="type-btn exp" id="btnExp" onclick="setType('Expense')">- Expense</button>
+      <button type="button" class="type-btn trn" id="btnTrn" onclick="setType('Transfer')">⇄ Transfer</button>
+      <button type="button" class="type-btn lon" id="btnLon" onclick="setType('Loan')">🤝 Loan</button>
+    </div>
+
+    <datalist id="sourceList"></datalist>
+    <datalist id="peopleList"></datalist>
+
+    <form id="txForm">
+      <div id="entriesContainer"></div>
+
+      <div class="action-bar">
+        <button type="button" class="add-row-btn" id="addRowBtn" onclick="addEntryRow()">+ Add Row (1/5)</button>
+        <button type="submit" class="submit-btn" id="saveBtn">Save Transaction(s)</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Person-Wise Loan & Debt Ledger (Visible ONLY when Loan tab is active) -->
+  <div class="card hidden" id="loanCard">
+    <div class="section-title">
+      <span>🤝 Pending Loans & Debts</span>
+      <span style="font-size:11px; color:#64748b; font-weight:500;">Click name to view history</span>
+    </div>
+
+    <div class="loan-totals">
+      <div class="lt-box rec">
+        <div class="lt-lbl">Total To Receive</div>
+        <div class="lt-amt inc-text" id="totalToReceive">₹0</div>
+      </div>
+      <div class="lt-box pay">
+        <div class="lt-lbl">Total To Pay</div>
+        <div class="lt-amt exp-text" id="totalToPay">₹0</div>
+      </div>
+    </div>
+
+    <div class="person-list" id="personLoanList">
+      <div style="color:#64748b; font-size:13px;">No pending loans.</div>
+    </div>
+  </div>
+
+  <!-- Click-to-Open Transaction History -->
+  <div class="card">
+    <div class="history-toggle-header" onclick="toggleHistorySection()">
+      <span style="font-size:15px; font-weight:700; color:#0f172a;">📜 Transaction History</span>
+      <span class="toggle-indicator" id="historyToggleLabel">▼ Click to View</span>
+    </div>
+
+    <div id="historyContent" class="hidden" style="margin-top: 14px; border-top: 1px solid #f1f5f9; padding-top: 14px;">
+      <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:10px;">
+        <button type="button" class="btn-small" onclick="setThisMonth()">This Month</button>
+        <button type="button" class="btn-small" onclick="resetFilter()">All</button>
+        <button type="button" class="btn-small" onclick="loadData()">↻ Refresh</button>
+      </div>
+
+      <!-- Live Search Input -->
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by person, amount, source, or note..." oninput="applyFilter()">
+      </div>
+
+      <!-- Date Range & Category Filter -->
+      <div class="row-3">
+        <div>
+          <label>From Date</label>
+          <input type="date" id="filterFrom" onchange="applyFilter()">
+        </div>
+        <div>
+          <label>To Date</label>
+          <input type="date" id="filterTo" onchange="applyFilter()">
+        </div>
+        <div>
+          <label>Filter Type</label>
+          <select id="filterType" onchange="applyFilter()">
+            <option value="ALL">All Transactions</option>
+            <option value="Income">Income Only</option>
+            <option value="Expense">Expense Only</option>
+            <option value="Food">Food Expenses</option>
+            <option value="Loan">All Loans</option>
+            <option value="Transfer">Self Transfers</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filtered Period Totals -->
+      <div class="filter-summary">
+        <div>
+          <div class="fs-label">Period Income</div>
+          <div class="fs-val inc-text" id="periodInc">₹0</div>
+        </div>
+        <div>
+          <div class="fs-label">Period Expense</div>
+          <div class="fs-val exp-text" id="periodExp">₹0</div>
+        </div>
+        <div>
+          <div class="fs-label">Food Expense</div>
+          <div class="fs-val" style="color:#c2410c;" id="periodFood">₹0</div>
+        </div>
+      </div>
+
+      <div class="tx-list" id="txList">Loading transactions...</div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT TRANSACTION MODAL -->
+<div class="modal-backdrop hidden" id="editModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Edit Transaction</h3>
+      <button type="button" class="close-modal" onclick="closeEditModal()">×</button>
+    </div>
+
+    <form id="editForm">
+      <input type="hidden" id="editRowNumber">
+
+      <div class="modal-grid">
+        <div>
+          <label>Date</label>
+          <input type="date" id="editDate" required>
+        </div>
+        <div>
+          <label>Transaction Type</label>
+          <select id="editType" onchange="updateEditModeOptions()" required>
+            <option value="Income">Income</option>
+            <option value="Expense">Expense</option>
+            <option value="Transfer">Transfer</option>
+            <option value="Loan">Loan</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-group">
+        <label id="editModeLabel">Payment Mode</label>
+        <select id="editMode" required></select>
+      </div>
+
+      <div class="modal-grid">
+        <div>
+          <label id="editSourceLabel">Source / Category</label>
+          <input type="text" id="editSource" list="sourceList" autocomplete="off" required>
+        </div>
+        <div>
+          <label>Amount (₹)</label>
+          <input type="number" id="editAmount" step="0.01" min="0.01" required>
+        </div>
+      </div>
+
+      <div class="modal-group">
+        <label>Notes (Optional)</label>
+        <input type="text" id="editNotes" placeholder="Optional notes...">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="submit-btn" id="updateBtn">Update Transaction</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdwn03fKrA9crBChSewr1Upp6hmcdDZP6eX2Jjl4oTqO3vWZ5tSUfkXyInHjR_-Vze/exec";
+  const DEFAULT_PHOTO = "https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2";
+
+  let currentType = "Income";
+  let allTransactions = [];
+  let isHistoryOpen = false;
+  const MAX_ROWS = 5;
+
+  function checkAuthSession() {
+    const savedAuth = sessionStorage.getItem("ashik_finance_auth");
+    if (savedAuth) {
+      const authData = JSON.parse(savedAuth);
+      showDashboard(authData.photoUrl || DEFAULT_PHOTO, authData.displayName);
+    }
+  }
+
+  function showDashboard(photoUrl, displayName) {
+    if (photoUrl) {
+      document.getElementById('headerPhoto').src = photoUrl;
+      document.getElementById('loginPhoto').src = photoUrl;
+    }
+    if (displayName) {
+      document.getElementById('headerName').innerText = displayName + "'s Wallet";
+    }
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appDashboard').classList.remove('hidden');
+    loadData();
+  }
+
+  function logout() {
+    sessionStorage.removeItem("ashik_finance_auth");
+    document.getElementById('loginPass').value = "";
+    document.getElementById('loginError').innerText = "";
+    document.getElementById('appDashboard').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const errEl = document.getElementById('loginError');
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value.trim();
+
+    errEl.innerText = "";
+    btn.disabled = true;
+    btn.innerText = "Verifying...";
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "login",
+        username: username,
+        password: password
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      btn.disabled = false;
+      btn.innerText = "Login to Dashboard";
+
+      if (data.status === 'authenticated') {
+        const finalPhoto = data.photoUrl || DEFAULT_PHOTO;
+        sessionStorage.setItem("ashik_finance_auth", JSON.stringify({
+          photoUrl: finalPhoto,
+          displayName: data.displayName
+        }));
+        showDashboard(finalPhoto, data.displayName);
+      } else {
+        errEl.innerText = data.message || "Invalid Username or Password";
+      }
+    })
+    .catch(err => {
+      btn.disabled = false;
+      btn.innerText = "Login to Dashboard";
+      errEl.innerText = "Connection error. Please verify Apps Script deployment.";
+    });
+  });
+
+  function toggleHistorySection(forceOpen = null) {
+    isHistoryOpen = forceOpen !== null ? forceOpen : !isHistoryOpen;
+    const content = document.getElementById('historyContent');
+    const label = document.getElementById('historyToggleLabel');
+
+    if (isHistoryOpen) {
+      content.classList.remove('hidden');
+      label.innerText = "▲ Hide History";
+    } else {
+      content.classList.add('hidden');
+      label.innerText = "▼ Click to View";
+    }
+  }
+
+  const defaultSources = [
+    "Salary",
+    "T spot",
+    "B&B",
+    "Shawarma",
+    "Falafel",
+    "French Fries",
+    "Meels",
+    "Biryani",
+    "Broast",
+    "Hotel / Restaurant",
+    "Puffs",
+    "Bakery",
+    "Petrol",
+    "Tea",
+    "Mandi",
+    "Alfaham",
+    "Snack",
+    "Juice",
+    "Bakery / Puffs",
+    "Diesel",
+    "Reachange",
+    "Shopping",
+    "Cloth",
+    "Wifi",
+    "ATM Withdrawal",
+    "Cash Deposit"
+  ];
+
+  function updateSourceDatalist(sheetSources = []) {
+    let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources") || "[]");
+    const combined = Array.from(new Set([...defaultSources, ...savedSources, ...sheetSources]));
+    localStorage.setItem("custom_finance_sources", JSON.stringify(combined));
+
+    const datalist = document.getElementById("sourceList");
+    datalist.innerHTML = combined.map(src => `<option value="${src}">`).join("");
+  }
+
+  function updatePeopleDatalist(sheetPeople = []) {
+    let savedPeople = JSON.parse(localStorage.getItem("custom_loan_people") || "[]");
+    const combined = Array.from(new Set([...savedPeople, ...sheetPeople]));
+    localStorage.setItem("custom_loan_people", JSON.stringify(combined));
+
+    const datalist = document.getElementById("peopleList");
+    datalist.innerHTML = combined.map(p => `<option value="${p}">`).join("");
+  }
+
+  function addNameToMemory(name, isPerson) {
+    if (!name) return;
+    const clean = name.trim();
+    if (isPerson) {
+      let savedPeople = JSON.parse(localStorage.getItem("custom_loan_people") || "[]");
+      if (!savedPeople.some(p => p.toLowerCase() === clean.toLowerCase())) {
+        savedPeople.push(clean);
+        localStorage.setItem("custom_loan_people", JSON.stringify(savedPeople));
+        updatePeopleDatalist();
+      }
+    } else {
+      let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources") || "[]");
+      if (!savedSources.includes(clean)) {
+        savedSources.push(clean);
+        localStorage.setItem("custom_finance_sources", JSON.stringify(savedSources));
+        updateSourceDatalist();
+      }
+    }
+  }
+
+  updateSourceDatalist();
+  updatePeopleDatalist();
+
+  function getTodayISO() {
+    const today = new Date();
+    const offset = today.getTimezoneOffset();
+    const localDate = new Date(today.getTime() - (offset * 60 * 1000));
+    return localDate.toISOString().split('T')[0];
+  }
+
+  function getRowConfig(type) {
+    if (type === 'Transfer') {
+      return {
+        modeLabel: "Transfer Direction",
+        sourceLabel: "Transfer Reason",
+        sourcePlaceholder: "ATM Withdrawal / Cash Deposit",
+        sourceDefault: "ATM Withdrawal",
+        listId: "sourceList",
+        modeOptions: `
+          <option value="UPI to Cash">UPI to Cash (ATM Withdrawal)</option>
+          <option value="Cash to UPI">Cash to UPI (Bank Deposit)</option>
+        `
+      };
+    } else if (type === 'Loan') {
+      return {
+        modeLabel: "Loan Action & Mode",
+        sourceLabel: "Person Name",
+        sourcePlaceholder: "Enter friend / person name...",
+        sourceDefault: "",
+        listId: "peopleList",
+        modeOptions: `
+          <option value="Gave Loan (UPI)">Gave Loan (UPI)</option>
+          <option value="Gave Loan (Cash)">Gave Loan (Cash)</option>
+          <option value="Took Loan (UPI)">Took Loan (UPI)</option>
+          <option value="Took Loan (Cash)">Took Loan (Cash)</option>
+          <option value="Loan Returned (UPI)">Loan Returned (UPI)</option>
+          <option value="Loan Returned (Cash)">Loan Returned (Cash)</option>
+          <option value="Repaid Loan (UPI)">Repaid Loan (UPI)</option>
+          <option value="Repaid Loan (Cash)">Repaid Loan (Cash)</option>
+        `
+      };
+    } else {
+      return {
+        modeLabel: "Payment Mode",
+        sourceLabel: type === 'Income' ? "Income Source" : "Expense Category",
+        sourcePlaceholder: type === 'Income' ? "Inc?" : "Exp?",
+        sourceDefault: "",
+        listId: "sourceList",
+        modeOptions: `
+          <option value="UPI">UPI</option>
+          <option value="Cash">Cash</option>
+        `
+      };
+    }
+  }
+
+  function addEntryRow() {
+    const container = document.getElementById('entriesContainer');
+    const currentCount = container.children.length;
+    if (currentCount >= MAX_ROWS) return;
+
+    const cfg = getRowConfig(currentType);
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'entry-row';
+
+    rowDiv.innerHTML = `
+      <div class="entry-header">
+        <span class="row-title">Entry #${currentCount + 1}</span>
+        ${currentCount > 0 ? `<button type="button" class="remove-row-btn" onclick="removeEntryRow(this)">× Remove</button>` : ''}
+      </div>
+      <div class="grid-top">
+        <div>
+          <label>Date</label>
+          <input type="date" class="nav-field f-date" value="${getTodayISO()}" required>
+        </div>
+        <div>
+          <label class="lbl-mode">${cfg.modeLabel}</label>
+          <select class="nav-field f-mode" required>${cfg.modeOptions}</select>
+        </div>
+      </div>
+      <div class="grid-bottom">
+        <div>
+          <label class="lbl-source">${cfg.sourceLabel}</label>
+          <input type="text" class="nav-field f-source" list="${cfg.listId}" placeholder="${cfg.sourcePlaceholder}" value="${cfg.sourceDefault}" autocomplete="off" required>
+        </div>
+        <div>
+          <label>Amount (₹)</label>
+          <input type="number" class="nav-field f-amount" step="0.01" min="0.01" placeholder="0.00" required>
+        </div>
+        <div>
+          <label>Notes (Enter to Save/Next)</label>
+          <input type="text" class="nav-field f-notes" placeholder="Optional notes...">
+        </div>
+      </div>
+    `;
+
+    container.appendChild(rowDiv);
+    updateRowControls();
+  }
+
+  function removeEntryRow(btn) {
+    const row = btn.closest('.entry-row');
+    row.remove();
+    updateRowControls();
+  }
+
+  function updateRowControls() {
+    const rows = document.querySelectorAll('#entriesContainer .entry-row');
+    rows.forEach((row, index) => {
+      row.querySelector('.row-title').innerText = `Entry #${index + 1}`;
+    });
+
+    const addBtn = document.getElementById('addRowBtn');
+    addBtn.innerText = `+ Add Row (${rows.length}/${MAX_ROWS})`;
+    addBtn.disabled = rows.length >= MAX_ROWS;
+
+    const saveBtn = document.getElementById('saveBtn');
+    saveBtn.innerText = rows.length > 1 ? `Save All ${rows.length} Entries` : `Save Transaction`;
+  }
+
+  document.getElementById('txForm').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      const target = e.target;
+      if (target.classList.contains('nav-field')) {
+        e.preventDefault();
+        const allFields = Array.from(document.querySelectorAll('#entriesContainer .nav-field'));
+        const idx = allFields.indexOf(target);
+
+        if (idx > -1 && idx < allFields.length - 1) {
+          allFields[idx + 1].focus();
+        } else if (idx === allFields.length - 1) {
+          document.getElementById('txForm').requestSubmit();
+        }
+      }
+    }
+  });
+
+  document.getElementById('entriesContainer').addEventListener('change', function(e) {
+    if (e.target.classList.contains('f-mode') && currentType === 'Transfer') {
+      const row = e.target.closest('.entry-row');
+      row.querySelector('.f-source').value = e.target.value === 'UPI to Cash' ? 'ATM Withdrawal' : 'Cash Deposit';
+    }
+  });
+
+  function setType(type) {
+    currentType = type;
+    document.getElementById('btnInc').classList.toggle('active', type === 'Income');
+    document.getElementById('btnExp').classList.toggle('active', type === 'Expense');
+    document.getElementById('btnTrn').classList.toggle('active', type === 'Transfer');
+    document.getElementById('btnLon').classList.toggle('active', type === 'Loan');
+
+    const loanCard = document.getElementById('loanCard');
+    if (type === 'Loan') {
+      loanCard.classList.remove('hidden');
+    } else {
+      loanCard.classList.add('hidden');
+    }
+
+    const cfg = getRowConfig(type);
+    const rows = document.querySelectorAll('#entriesContainer .entry-row');
+    rows.forEach(row => {
+      const modeSelect = row.querySelector('.f-mode');
+      const sourceInput = row.querySelector('.f-source');
+      row.querySelector('.lbl-mode').innerText = cfg.modeLabel;
+      row.querySelector('.lbl-source').innerText = cfg.sourceLabel;
+      modeSelect.innerHTML = cfg.modeOptions;
+      sourceInput.setAttribute('list', cfg.listId);
+      sourceInput.placeholder = cfg.sourcePlaceholder;
+      sourceInput.value = cfg.sourceDefault;
+    });
+  }
+
+  function formatINR(num) {
+    return "₹" + Number(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+
+  // Comprehensive Food Detection (Excludes "4 home" / "for home")
+  function isFoodExpense(source) {
+    if (!source) return false;
+    const s = source.toLowerCase().trim();
+    if (s.includes('4 home') || s.includes('4home') || s.includes('for home')) return false;
+
+    const foodKeywords = [
+      'food', 'meal', 'meals', 'lunch', 'dinner', 'breakfast', 'tiffin', 'brunch', 'supper',
+      'hotel', 'restaurant', 'cafe', 'cafeteria', 'canteen', 'mess', 'thattukada', 'bakery', 'coolbar', 'cool bar',
+      'eat', 'eating', 'dining', 'treat', 'party', 'zomato', 'swiggy',
+      'shawarma', 'shavarma', 'falafel', 'falafeel', 'hummus', 'kubboos', 'kuboos', 'rumali',
+      'mandi', 'manthi', 'kuzhi', 'alfaham', 'al faham', 'al-faham', 'shaway', 'shawaya',
+      'broast', 'broasted', 'kfc', 'chicking', 'mcdonalds', 'burger', 'pizza', 'sandwich', 'sub',
+      'french fries', 'fries', 'nuggets', 'wings', 'lollipop', 'kebab', 'kabab', 'tikka', 'tandoori',
+      'roll', 'rolls', 'wrap', 'wraps', 'momos', 'momo', 'pasta', 'noodles', 'fried rice', 'schezwan',
+      'manchurian', 'chilli chicken', 'gobi', 'paneer', 'soup', 'mayo', 'mayonnaise',
+      'biryani', 'biriyani', 'pulao', 'ghee rice', 'neychoru', 'friedrice', 'kanji', 'payasam',
+      'parotta', 'porotta', 'chapathi', 'chappathi', 'roti', 'naan', 'kulcha', 'pathiri', 'orootti',
+      'puttu', 'kadala', 'dosa', 'masala dosa', 'ghee roast', 'idli', 'idiyappam', 'appam', 'vellayappam', 'kallappam',
+      'upma', 'uppumavu', 'poori', 'puri', 'bhatura', 'chole', 'curry', 'fish fry', 'meencurry',
+      'chicken', 'beef', 'mutton', 'fish', 'prawns', 'kallummakkaya', 'kakkirachi', 'egg', 'omelette', 'bulls eye',
+      'tea', 'coffee', 'chai', 'chaya', 'kattan', 'sulaimani', 'boost', 'horlicks', 'badam milk',
+      'snack', 'snacks', 'kadi', 'pazham pori', 'pazhampori', 'ethakka appam', 'ulli vada', 'parippu vada',
+      'vada', 'medu vada', 'bonda', 'bajji', 'samosa', 'cutlet', 'puffs', 'puff', 'egg puffs', 'chicken puffs',
+      'unniyappam', 'neyyappam', 'ilayada', 'ada', 'kozhi ada', 'unnakkaya', 'chatti pathiri', 'kalmas',
+      'cake', 'pastry', 'donut', 'doughnut', 'brownie', 'biscuit', 'cookies', 'chips', 'lays', 'mixture',
+      'halwa', 'laddu', 'jalebi', 'mysore pak', 'gulab jamun', 'chocolate', 'sweets', 'dessert', 'bun', 'bread',
+      'juice', 'fresh juice', 'lime', 'fresh lime', 'mint lime', 'naranga vellam', 'sarbath', 'kulukki',
+      'shake', 'milkshake', 'milk shake', 'avocado', 'chikku', 'mango', 'apple', 'orange', 'grape', 'pineapple',
+      'falooda', 'fruit salad', 'ice cream', 'icecream', 'kulfi', 'sundae', 'lassi', 'butter milk', 'sambharam',
+      'soda', 'pepsi', 'coke', 'sprite', '7up', 'fanta', 'mirinda', 'mountain dew', 'sting', 'red bull', 'water bottle'
+    ];
+
+    return foodKeywords.some(keyword => s.includes(keyword));
+  }
+
+  function renderLoanLedger() {
+    const ledger = {};
+
+    allTransactions.forEach(item => {
+      if (item.type !== 'Loan') return;
+      const rawName = String(item.source || "").trim();
+      if (!rawName) return;
+
+      const key = rawName.toLowerCase();
+      if (!ledger[key]) {
+        ledger[key] = { displayName: rawName, net: 0 };
+      }
+
+      const amt = Number(item.amount) || 0;
+      const m = item.mode;
+
+      if (m.startsWith('Gave Loan')) {
+        ledger[key].net += amt;
+      } else if (m.startsWith('Loan Returned')) {
+        ledger[key].net -= amt;
+      } else if (m.startsWith('Took Loan')) {
+        ledger[key].net -= amt;
+      } else if (m.startsWith('Repaid Loan')) {
+        ledger[key].net += amt;
+      }
+    });
+
+    let totalReceive = 0;
+    let totalPay = 0;
+    const activePeople = [];
+
+    Object.values(ledger).forEach(p => {
+      if (Math.abs(p.net) > 0.01) {
+        activePeople.push(p);
+        if (p.net > 0) totalReceive += p.net;
+        if (p.net < 0) totalPay += Math.abs(p.net);
+      }
+    });
+
+    document.getElementById('totalToReceive').innerText = formatINR(totalReceive);
+    document.getElementById('totalToPay').innerText = formatINR(totalPay);
+
+    const listEl = document.getElementById('personLoanList');
+    if (activePeople.length === 0) {
+      listEl.innerHTML = `<div style="color:#64748b; font-size:13px;">All loans are settled! No pending balances.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = activePeople.map(p => {
+      const isReceive = p.net > 0;
+      const absAmt = Math.abs(p.net);
+      const statusText = isReceive ? "To Receive" : "To Pay";
+      const amtClass = isReceive ? "inc-text" : "exp-text";
+
+      return `
+        <div class="person-item">
+          <div>
+            <div class="p-name" onclick="filterByPerson('${p.displayName.replace(/'/g, "\\'")}')">${p.displayName}</div>
+            <div class="p-status ${amtClass}">${statusText}</div>
+          </div>
+          <div class="p-right">
+            <div class="tx-amt ${amtClass}">${formatINR(absAmt)}</div>
+            <button type="button" class="settle-btn" onclick="quickSettle('${p.displayName.replace(/'/g, "\\'")}', ${absAmt}, ${isReceive})">Settle</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function filterByPerson(name) {
+    toggleHistorySection(true);
+    document.getElementById('searchInput').value = name;
+    document.getElementById('filterType').value = 'Loan';
+    document.getElementById('filterFrom').value = '';
+    document.getElementById('filterTo').value = '';
+    applyFilter();
+    document.getElementById('historyContent').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function quickSettle(name, amount, isReceive) {
+    setType('Loan');
+    document.getElementById('entriesContainer').innerHTML = "";
+    addEntryRow();
+
+    const row = document.querySelector('#entriesContainer .entry-row');
+    row.querySelector('.f-source').value = name;
+    row.querySelector('.f-amount').value = amount;
+    row.querySelector('.f-mode').value = isReceive ? "Loan Returned (UPI)" : "Repaid Loan (UPI)";
+    row.querySelector('.f-notes').value = "Loan Settlement";
+    row.querySelector('.f-mode').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function loadData() {
+    document.getElementById('txList').innerHTML = "<div style='color:#64748b; font-size:13px; padding:10px 0;'>Fetching latest data...</div>";
+    fetch(SCRIPT_URL)
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('cashBal').innerText = formatINR(data.cashBalance);
+        document.getElementById('upiBal').innerText = formatINR(data.upiBalance);
+        document.getElementById('totalBal').innerText = formatINR(data.totalBalance);
+        allTransactions = data.transactions || [];
+        
+        if (data.sources) updateSourceDatalist(data.sources);
+        if (data.people) updatePeopleDatalist(data.people);
+        
+        renderLoanLedger();
+        applyFilter();
+      })
+      .catch(err => {
+        document.getElementById('txList').innerHTML = "<div style='color:#dc2626; font-size:13px;'>Failed to load data. Check internet connection or Apps Script deployment.</div>";
+      });
+  }
+
+  function setThisMonth() {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const offset = firstDay.getTimezoneOffset();
+    const localFirst = new Date(firstDay.getTime() - (offset * 60 * 1000)).toISOString().split('T')[0];
+    
+    document.getElementById('filterFrom').value = localFirst;
+    document.getElementById('filterTo').value = getTodayISO();
+    applyFilter();
+  }
+
+  function resetFilter() {
+    document.getElementById('filterFrom').value = "";
+    document.getElementById('filterTo').value = "";
+    document.getElementById('filterType').value = "ALL";
+    document.getElementById('searchInput').value = "";
+    applyFilter();
+  }
+
+  function applyFilter() {
+    const fromDate = document.getElementById('filterFrom').value;
+    const toDate = document.getElementById('filterTo').value;
+    const fType = document.getElementById('filterType').value;
+    const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    let pInc = 0;
+    let pExp = 0;
+    let pFood = 0;
+
+    const filtered = allTransactions.filter(item => {
+      if (fromDate && item.date < fromDate) return false;
+      if (toDate && item.date > toDate) return false;
+
+      if (fType === 'Income' && item.type !== 'Income') return false;
+      if (fType === 'Expense' && item.type !== 'Expense') return false;
+      if (fType === 'Transfer' && item.type !== 'Transfer') return false;
+      if (fType === 'Loan' && item.type !== 'Loan') return false;
+      if (fType === 'Food' && (item.type !== 'Expense' || !isFoodExpense(item.source))) return false;
+
+      if (searchQuery) {
+        const srcMatch = String(item.source || "").toLowerCase().includes(searchQuery);
+        const noteMatch = String(item.notes || "").toLowerCase().includes(searchQuery);
+        const amtMatch = String(item.amount || "").includes(searchQuery);
+        const modeMatch = String(item.mode || "").toLowerCase().includes(searchQuery);
+        if (!srcMatch && !noteMatch && !amtMatch && !modeMatch) return false;
+      }
+
+      return true;
+    });
+
+    filtered.forEach(item => {
+      if (item.type === 'Income') pInc += Number(item.amount);
+      if (item.type === 'Expense') {
+        pExp += Number(item.amount);
+        if (isFoodExpense(item.source)) {
+          pFood += Number(item.amount);
+        }
+      }
+    });
+
+    document.getElementById('periodInc').innerText = formatINR(pInc);
+    document.getElementById('periodExp').innerText = formatINR(pExp);
+    document.getElementById('periodFood').innerText = formatINR(pFood);
+
+    renderTransactions(filtered);
+  }
+
+  function renderTransactions(list) {
+    const container = document.getElementById('txList');
+    if (!list || list.length === 0) {
+      container.innerHTML = "<div style='color:#64748b; font-size:13px; padding:10px 0;'>No matching transactions found.</div>";
+      return;
+    }
+
+    container.innerHTML = list.map(item => {
+      let amtClass = 'inc-text';
+      let prefix = '+';
+      if (item.type === 'Expense') {
+        amtClass = 'exp-text';
+        prefix = '-';
+      } else if (item.type === 'Transfer') {
+        amtClass = 'trn-text';
+        prefix = '⇄ ';
+      } else if (item.type === 'Loan') {
+        amtClass = 'lon-text';
+        const isOut = item.mode.startsWith('Gave Loan') || item.mode.startsWith('Repaid Loan');
+        prefix = isOut ? '↗ ' : '↙ ';
+      }
+
+      const foodTag = (item.type === 'Expense' && isFoodExpense(item.source)) 
+        ? `<span class="food-badge">FOOD</span>` : '';
+      const loanTag = (item.type === 'Loan') 
+        ? `<span class="loan-badge">LOAN</span>` : '';
+
+      return `
+        <div class="tx-item">
+          <div class="tx-left">
+            <span class="tx-source">${item.source} <span class="badge">${item.mode}</span>${foodTag}${loanTag}</span>
+            <span class="tx-meta">${item.date} ${item.notes ? '• ' + item.notes : ''}</span>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amt ${amtClass}">
+              ${prefix}${formatINR(item.amount)}
+            </div>
+            <button type="button" class="edit-btn" onclick="openEditModal(${item.rowNumber})">Edit</button>
+            <button type="button" class="del-btn" onclick="handleDelete(this, ${item.rowNumber})">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Edit Modal Controls
+  function updateEditModeOptions(selectedMode = null) {
+    const type = document.getElementById('editType').value;
+    const cfg = getRowConfig(type);
+    const modeSelect = document.getElementById('editMode');
+    const sourceInput = document.getElementById('editSource');
+
+    document.getElementById('editModeLabel').innerText = cfg.modeLabel;
+    document.getElementById('editSourceLabel').innerText = cfg.sourceLabel;
+    modeSelect.innerHTML = cfg.modeOptions;
+    sourceInput.setAttribute('list', cfg.listId);
+
+    if (selectedMode) {
+      modeSelect.value = selectedMode;
+    }
+  }
+
+  function openEditModal(rowNumber) {
+    const tx = allTransactions.find(item => item.rowNumber === rowNumber);
+    if (!tx) return;
+
+    document.getElementById('editRowNumber').value = tx.rowNumber;
+    document.getElementById('editDate').value = tx.date;
+    document.getElementById('editType').value = tx.type;
+    
+    updateEditModeOptions(tx.mode);
+    
+    document.getElementById('editSource').value = tx.source;
+    document.getElementById('editAmount').value = tx.amount;
+    document.getElementById('editNotes').value = tx.notes || "";
+
+    document.getElementById('editModal').classList.remove('hidden');
+  }
+
+  function closeEditModal() {
+    document.getElementById('editModal').classList.add('hidden');
+  }
+
+  document.getElementById('editForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('updateBtn');
+    const editType = document.getElementById('editType').value;
+    const editSource = document.getElementById('editSource').value.trim();
+
+    btn.disabled = true;
+    btn.innerText = "Updating...";
+
+    addNameToMemory(editSource, editType === 'Loan');
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "edit",
+        rowNumber: document.getElementById('editRowNumber').value,
+        date: document.getElementById('editDate').value,
+        type: editType,
+        mode: document.getElementById('editMode').value,
+        source: editSource,
+        amount: document.getElementById('editAmount').value,
+        notes: document.getElementById('editNotes').value.trim()
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      btn.disabled = false;
+      btn.innerText = "Update Transaction";
+      closeEditModal();
+      loadData();
+    })
+    .catch(err => {
+      alert("Error updating transaction. Please try again.");
+      btn.disabled = false;
+      btn.innerText = "Update Transaction";
+    });
+  });
+
+  function handleDelete(btn, rowNumber) {
+    if (!btn.classList.contains('confirm')) {
+      btn.classList.add('confirm');
+      btn.innerText = "Sure?";
+      setTimeout(() => {
+        if (btn && btn.classList.contains('confirm') && !btn.disabled) {
+          btn.classList.remove('confirm');
+          btn.innerText = "Delete";
+        }
+      }, 3000);
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "...";
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "delete",
+        rowNumber: rowNumber
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      loadData();
+    })
+    .catch(err => {
+      alert("Error deleting transaction. Please try again.");
+      btn.disabled = false;
+      btn.classList.remove('confirm');
+      btn.innerText = "Delete";
+    });
+  }
+
+  document.getElementById('txForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('saveBtn');
+    const rows = document.querySelectorAll('#entriesContainer .entry-row');
+    const entries = [];
+
+    rows.forEach(row => {
+      const sourceVal = row.querySelector('.f-source').value.trim();
+      const amountVal = row.querySelector('.f-amount').value;
+      if (sourceVal && Number(amountVal) > 0) {
+        addNameToMemory(sourceVal, currentType === 'Loan');
+        entries.push({
+          date: row.querySelector('.f-date').value,
+          type: currentType,
+          source: sourceVal,
+          mode: row.querySelector('.f-mode').value,
+          amount: amountVal,
+          notes: row.querySelector('.f-notes').value.trim()
+        });
+      }
+    });
+
+    if (entries.length === 0) return;
+
+    btn.disabled = true;
+    btn.innerText = "SAVING...";
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "add_batch",
+        entries: entries
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('entriesContainer').innerHTML = "";
+      addEntryRow();
+      btn.disabled = false;
+      updateRowControls();
+      loadData();
+      const firstSource = document.querySelector('#entriesContainer .f-source');
+      if (firstSource) firstSource.focus();
+    })
+    .catch(err => {
+      alert("Error saving transaction(s). Please check your internet connection.");
+      btn.disabled = false;
+      updateRowControls();
+    });
+  });
+
+  addEntryRow();
+  checkAuthSession();
+</script>
+</body>
+</html>
