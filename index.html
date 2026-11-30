@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ashik's Wallet - Personal Finance & Ledger</title>
+<title> Personal Finance & Ledger</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   :root {
@@ -286,7 +286,19 @@
     border: 1px solid rgba(255, 255, 255, 0.5);
     transition: background 0.3s ease, border-color 0.3s ease;
   }
-  .section-title { font-size: 16px; font-weight: 800; margin-bottom: 14px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+  .section-title { font-size: 16px; font-weight: 800; margin-bottom: 14px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+  .chart-filter-select {
+    width: auto;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #eff6ff;
+    color: #1d4ed8;
+    cursor: pointer;
+  }
 
   .master-more-btn {
     width: 100%;
@@ -494,6 +506,11 @@
   body.dark-theme .spend-pill {
     color: #f8fafc;
   }
+  body.dark-theme .chart-filter-select {
+    background: rgba(30, 41, 59, 0.95);
+    color: #60a5fa;
+    border-color: rgba(148, 163, 184, 0.35);
+  }
   body.dark-theme .icon-pill-btn {
     background: rgba(30, 41, 59, 0.9);
     color: #f8fafc;
@@ -510,7 +527,7 @@
     color: #f1f5f9;
   }
   body.dark-theme input,
-  body.dark-theme select {
+  body.dark-theme select:not(.chart-filter-select) {
     background: rgba(15, 23, 42, 0.92);
     border-color: rgba(148, 163, 184, 0.32);
     color: #f8fafc;
@@ -712,7 +729,7 @@
       <div class="card">
         <div class="section-title">
           <span>🍩 Category-wise Expenses</span>
-          <span style="font-size:11px; color:#64748b; font-weight:600;">📌 All-time Breakdown</span>
+          <select id="expenseChartPeriod" class="chart-filter-select" onchange="renderExpenseChart()" title="Select Month or All-Time"></select>
         </div>
         <div style="position: relative; height: 250px; width: 100%;">
           <canvas id="expenseChart"></canvas>
@@ -897,6 +914,36 @@
   let expenseChartInstance = null;
   let momChartInstance = null;
   const MAX_ROWS = 5;
+
+  function populateExpenseMonthSelector() {
+    const select = document.getElementById('expenseChartPeriod');
+    if (!select) return;
+    const currentSelection = select.value;
+
+    const now = new Date();
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let optionsHtml = "";
+
+    for (let i = 0; i < 6; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const val = `${y}-${m}`;
+      const label = i === 0
+        ? `📅 This Month (${monthNames[d.getMonth()]} ${y})`
+        : `🗓️ ${monthNames[d.getMonth()]} ${y}`;
+      optionsHtml += `<option value="${val}">${label}</option>`;
+    }
+
+    optionsHtml += `<option value="ALL">🌐 All-Time Total</option>`;
+    select.innerHTML = optionsHtml;
+
+    if (currentSelection && Array.from(select.options).some(o => o.value === currentSelection)) {
+      select.value = currentSelection;
+    } else {
+      select.selectedIndex = 0;
+    }
+  }
 
   function showToast(message, type = "success") {
     const container = document.getElementById('toastContainer');
@@ -1093,10 +1140,15 @@
     const canvas = document.getElementById('expenseChart');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const periodSelect = document.getElementById('expenseChartPeriod');
+    const selectedPeriod = periodSelect ? periodSelect.value : 'ALL';
     const categoryTotals = {};
 
     allTransactions.forEach(t => {
       if (t.type === 'Expense') {
+        if (selectedPeriod && selectedPeriod !== 'ALL') {
+          if (!t.date || !String(t.date).startsWith(selectedPeriod)) return;
+        }
         const key = String(t.source || "Other").trim();
         categoryTotals[key] = (categoryTotals[key] || 0) + (Number(t.amount) || 0);
       }
@@ -1106,13 +1158,14 @@
       expenseChartInstance.destroy();
     }
 
-    const labels = Object.keys(categoryTotals);
-    const values = Object.values(categoryTotals);
+    const sortedEntries = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+    const labels = sortedEntries.map(e => `${e[0]} (${formatINR(e[1])})`);
+    const values = sortedEntries.map(e => e[1]);
 
     expenseChartInstance = new Chart(ctx, {
       type: 'doughnut',
       data: {
-        labels: labels.length ? labels : ['No Expenses'],
+        labels: labels.length ? labels : ['No Expenses in this period'],
         datasets: [{
           data: values.length ? values : [1],
           backgroundColor: values.length
@@ -1125,7 +1178,15 @@
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
+          legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                if (!values.length) return ' ₹0';
+                return ` ${context.label}`;
+              }
+            }
+          }
         }
       }
     });
@@ -1299,6 +1360,7 @@
     if (data.sources) updateSourceDatalist(data.sources);
     if (data.people) updatePeopleDatalist(data.people);
     
+    populateExpenseMonthSelector();
     updateDailySpendPills();
     renderLoanLedger();
     renderExpenseChart();
@@ -1308,6 +1370,7 @@
 
   function checkAuthSession() {
     initTheme();
+    populateExpenseMonthSelector();
     setDynamicGreeting();
     const savedAuth = sessionStorage.getItem("ashik_finance_auth");
     if (savedAuth) {
