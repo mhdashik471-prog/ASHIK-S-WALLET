@@ -191,6 +191,26 @@
     color: #64748b;
   }
   .eye-btn:hover { color: #0f172a; }
+  .forgot-link-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -6px;
+    margin-bottom: 10px;
+  }
+  .forgot-pass-btn {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+    transition: 0.15s;
+  }
+  .forgot-pass-btn:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+  }
   .login-error { color: #dc2626; font-size: 12px; font-weight: 600; margin-bottom: 12px; min-height: 16px; }
 
   .top-header {
@@ -565,7 +585,7 @@
 
   @media print {
     body { background: #fff !important; background-image: none !important; color: #000 !important; padding: 0; margin: 0; display: block; }
-    #loginScreen, #appDashboard, #editModal, #billViewerModal, #loadingOverlay, #toastContainer { display: none !important; }
+    #loginScreen, #appDashboard, #editModal, #billViewerModal, #forgotPassModal, #loadingOverlay, #toastContainer { display: none !important; }
     #printArea {
       display: block !important;
       width: 100%;
@@ -629,6 +649,9 @@
             </svg>
           </button>
         </div>
+      </div>
+      <div class="forgot-link-row">
+        <button type="button" class="forgot-pass-btn" onclick="openForgotModal()">❓ Forgot Password?</button>
       </div>
       <div class="login-error" id="loginError"></div>
       <button type="submit" class="submit-btn" id="loginBtn">🔓 Unlock Wallet</button>
@@ -733,7 +756,7 @@
     <div id="chartsWrapper">
       <div class="card">
         <div class="section-title">
-          <span>🏷️ Category-wise Expenses</span>
+          <span>🍩 Category-wise Expenses</span>
           <select id="expenseChartPeriod" class="chart-filter-select" onchange="renderExpenseChart()" title="Select Month or All-Time"></select>
         </div>
         <div style="position: relative; height: 250px; width: 100%;">
@@ -824,6 +847,29 @@
 
       <div class="tx-list" id="txList">⏳ Loading transactions...</div>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="forgotPassModal">
+  <div class="modal-box" style="max-width: 400px;">
+    <div class="modal-header">
+      <h3>📧 Password Recovery</h3>
+      <button type="button" class="close-modal" onclick="closeForgotModal()">×</button>
+    </div>
+    <form id="forgotForm">
+      <div class="modal-group">
+        <label>👤 Enter Your Username</label>
+        <input type="text" id="forgotUsername" placeholder="Enter registered username" required>
+      </div>
+      <div style="font-size: 12px; color: #64748b; margin-bottom: 12px; line-height: 1.4;">
+        Your password will be sent directly to the registered email linked to your Google account.
+      </div>
+      <div class="login-error" id="forgotMsg" style="margin-bottom: 10px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="closeForgotModal()">✖️ Cancel</button>
+        <button type="submit" class="submit-btn" id="sendForgotBtn">📨 Send to Email</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -922,6 +968,60 @@
 
   const WEEK_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+  function openForgotModal() {
+    const prefillUser = document.getElementById('loginUser').value.trim();
+    document.getElementById('forgotUsername').value = prefillUser;
+    document.getElementById('forgotMsg').innerText = "";
+    document.getElementById('forgotMsg').style.color = "#dc2626";
+    document.getElementById('forgotPassModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('forgotUsername').focus(), 100);
+  }
+
+  function closeForgotModal() {
+    document.getElementById('forgotPassModal').classList.add('hidden');
+  }
+
+  document.getElementById('forgotForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const uname = document.getElementById('forgotUsername').value.trim();
+    const msgEl = document.getElementById('forgotMsg');
+    const btn = document.getElementById('sendForgotBtn');
+
+    if (!uname) return;
+
+    msgEl.innerText = "";
+    btn.disabled = true;
+    showLoader("📨 Sending email...");
+
+    const minDelay = new Promise(r => setTimeout(r, LOADER_DURATION));
+    const req = fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "forgot_password",
+        username: uname
+      })
+    }).then(res => res.json());
+
+    Promise.all([req, minDelay])
+      .then(([data]) => {
+        hideLoader();
+        btn.disabled = false;
+        if (data && data.status === "sent") {
+          closeForgotModal();
+          showToast("✅ " + (data.message || "Password sent to your registered email!"), "success");
+        } else {
+          msgEl.style.color = "#dc2626";
+          msgEl.innerText = "❌ " + (data && data.message ? data.message : "Username not found or email action not configured in Apps Script.");
+        }
+      })
+      .catch(() => {
+        hideLoader();
+        btn.disabled = false;
+        msgEl.style.color = "#dc2626";
+        msgEl.innerText = "⚠️ Connection error. Please check your internet or Apps Script.";
+      });
+  });
+
   function normalizeDateToISO(dateStr) {
     if (!dateStr) return "";
     const raw = String(dateStr).trim();
@@ -946,7 +1046,6 @@
     return raw;
   }
 
-  // Returns { dmy: "01-12-2026", week: "Tuesday" }
   function getFormattedDateParts(dateStr) {
     const iso = normalizeDateToISO(dateStr);
     const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -1023,7 +1122,7 @@
 
   function animateValue(el, start, end, duration = 650) {
     if (isBalanceHidden) {
-      el.innerText = "₹*****";
+      el.innerText = "₹•••••";
       return;
     }
     const startTime = performance.now();
@@ -1045,12 +1144,12 @@
   function toggleBalancePrivacy() {
     isBalanceHidden = !isBalanceHidden;
     const btn = document.getElementById("privacyBtn");
-    btn.innerText = isBalanceHidden ? "😣" : "😲";
+    btn.innerText = isBalanceHidden ? "🙈" : "👁️";
 
     if (isBalanceHidden) {
-      document.getElementById("cashBal").innerText = "₹*****";
-      document.getElementById("upiBal").innerText = "₹*****";
-      document.getElementById("totalBal").innerText = "₹*****";
+      document.getElementById("cashBal").innerText = "₹•••••";
+      document.getElementById("upiBal").innerText = "₹•••••";
+      document.getElementById("totalBal").innerText = "₹•••••";
     } else {
       animateValue(document.getElementById("cashBal"), 0, latestBalances.cash, 550);
       animateValue(document.getElementById("upiBal"), 0, latestBalances.upi, 550);
