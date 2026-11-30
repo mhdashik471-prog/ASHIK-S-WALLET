@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title> Personal Finance & Ledger</title>
+<title>Personal Finance & Ledger</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   :root {
@@ -66,7 +66,6 @@
     to { opacity: 0; transform: translateY(-16px) scale(0.95); }
   }
 
-  /* Toast Notification System */
   .toast-container {
     position: fixed;
     top: 18px;
@@ -418,6 +417,7 @@
   .tx-left { display: flex; flex-direction: column; gap: 3px; flex: 1; }
   .tx-source { font-weight: 700; font-size: 14px; color: #0f172a; }
   .tx-meta { font-size: 12px; color: #64748b; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .week-tag { font-size: 10.5px; font-weight: 600; color: #64748b; }
   .tx-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .tx-amt { font-weight: 800; font-size: 15px; text-align: right; white-space: nowrap; margin-right: 4px; }
   .inc-text { color: var(--income); }
@@ -535,6 +535,7 @@
   body.dark-theme label,
   body.dark-theme .entry-header,
   body.dark-theme .tx-meta,
+  body.dark-theme .week-tag,
   body.dark-theme .fs-label,
   body.dark-theme .mom-lbl {
     color: #94a3b8;
@@ -568,17 +569,21 @@
     #printArea {
       display: block !important;
       width: 100%;
-      padding: 16px;
+      padding: 14px;
       color: #000;
     }
-    .p-header { text-align: center; margin-bottom: 18px; border-bottom: 2px solid #0f172a; padding-bottom: 10px; }
-    .p-header h2 { margin: 0 0 4px; font-size: 20px; }
-    .p-header p { margin: 0; font-size: 12px; color: #334155; }
-    .p-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px; }
-    .p-table th, .p-table td { border: 1px solid #334155; padding: 8px 10px; text-align: left; vertical-align: top; }
+    .p-header { text-align: center; margin-bottom: 14px; border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
+    .p-header h2 { margin: 0 0 4px; font-size: 19px; }
+    .p-header p { margin: 0; font-size: 11px; color: #334155; }
+    .p-sec-title { margin: 14px 0 6px; font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.3px; }
+    .p-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11px; }
+    .p-table th, .p-table td { border: 1px solid #334155; padding: 6px 8px; text-align: left; vertical-align: top; }
     .p-table th { background: #f1f5f9 !important; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .p-table tr.p-total-row td { background: #e2e8f0 !important; font-weight: 800; border-top: 2px solid #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .p-num { text-align: right !important; font-weight: 700; white-space: nowrap; }
-    .p-breakdown { font-size: 11px; color: #334155; margin-bottom: 3px; word-break: break-word; }
+    .p-breakdown { font-size: 10.5px; color: #1e293b; word-break: break-word; line-height: 1.35; }
+    .p-date-main { font-weight: 700; color: #0f172a; white-space: nowrap; }
+    .p-date-week { font-size: 9.5px; color: #475569; font-weight: 600; display: block; margin-top: 1px; }
   }
 
   @media (max-width: 580px) {
@@ -728,7 +733,7 @@
     <div id="chartsWrapper">
       <div class="card">
         <div class="section-title">
-          <span>🍩 Category-wise Expenses</span>
+          <span>🏷️ Category-wise Expenses</span>
           <select id="expenseChartPeriod" class="chart-filter-select" onchange="renderExpenseChart()" title="Select Month or All-Time"></select>
         </div>
         <div style="position: relative; height: 250px; width: 100%;">
@@ -915,6 +920,48 @@
   let momChartInstance = null;
   const MAX_ROWS = 5;
 
+  const WEEK_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  function normalizeDateToISO(dateStr) {
+    if (!dateStr) return "";
+    const raw = String(dateStr).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+
+    const dmy = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) {
+      return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    }
+
+    const currentYear = new Date().getFullYear();
+    let parsed = new Date(raw);
+    if (isNaN(parsed.getTime()) || parsed.getFullYear() < 2010) {
+      parsed = new Date(`${raw} ${currentYear}`);
+    }
+    if (!isNaN(parsed.getTime())) {
+      const y = parsed.getFullYear();
+      const m = String(parsed.getMonth() + 1).padStart(2, '0');
+      const d = String(parsed.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    return raw;
+  }
+
+  // Returns { dmy: "01-12-2026", week: "Tuesday" }
+  function getFormattedDateParts(dateStr) {
+    const iso = normalizeDateToISO(dateStr);
+    const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) {
+      return { dmy: String(dateStr || ""), week: "" };
+    }
+    const y = parseInt(match[1], 10);
+    const m = parseInt(match[2], 10) - 1;
+    const d = parseInt(match[3], 10);
+    const dt = new Date(y, m, d);
+    const weekName = WEEK_DAYS[dt.getDay()] || "";
+    const dmy = `${match[3]}-${match[2]}-${match[1]}`;
+    return { dmy, week: weekName };
+  }
+
   function populateExpenseMonthSelector() {
     const select = document.getElementById('expenseChartPeriod');
     if (!select) return;
@@ -976,7 +1023,7 @@
 
   function animateValue(el, start, end, duration = 650) {
     if (isBalanceHidden) {
-      el.innerText = "₹•••••";
+      el.innerText = "₹*****";
       return;
     }
     const startTime = performance.now();
@@ -998,12 +1045,12 @@
   function toggleBalancePrivacy() {
     isBalanceHidden = !isBalanceHidden;
     const btn = document.getElementById("privacyBtn");
-    btn.innerText = isBalanceHidden ? "🙈" : "👁️";
+    btn.innerText = isBalanceHidden ? "😣" : "😲";
 
     if (isBalanceHidden) {
-      document.getElementById("cashBal").innerText = "₹•••••";
-      document.getElementById("upiBal").innerText = "₹•••••";
-      document.getElementById("totalBal").innerText = "₹•••••";
+      document.getElementById("cashBal").innerText = "₹*****";
+      document.getElementById("upiBal").innerText = "₹*****";
+      document.getElementById("totalBal").innerText = "₹*****";
     } else {
       animateValue(document.getElementById("cashBal"), 0, latestBalances.cash, 550);
       animateValue(document.getElementById("upiBal"), 0, latestBalances.upi, 550);
@@ -1146,8 +1193,9 @@
 
     allTransactions.forEach(t => {
       if (t.type === 'Expense') {
+        const isoDate = normalizeDateToISO(t.date);
         if (selectedPeriod && selectedPeriod !== 'ALL') {
-          if (!t.date || !String(t.date).startsWith(selectedPeriod)) return;
+          if (!isoDate || !isoDate.startsWith(selectedPeriod)) return;
         }
         const key = String(t.source || "Other").trim();
         categoryTotals[key] = (categoryTotals[key] || 0) + (Number(t.amount) || 0);
@@ -1217,7 +1265,8 @@
 
     allTransactions.forEach(t => {
       if (t.type !== 'Expense' || !t.date) return;
-      const parts = String(t.date).split('-');
+      const isoDate = normalizeDateToISO(t.date);
+      const parts = isoDate.split('-');
       if (parts.length < 2) return;
       const y = parseInt(parts[0], 10);
       const m = parseInt(parts[1], 10) - 1;
@@ -1333,8 +1382,9 @@
 
     allTransactions.forEach(t => {
       if (t.type === 'Expense') {
-        if (t.date === todayStr) todayTotal += (Number(t.amount) || 0);
-        if (t.date === yesterdayStr) yesterdayTotal += (Number(t.amount) || 0);
+        const isoDate = normalizeDateToISO(t.date);
+        if (isoDate === todayStr) todayTotal += (Number(t.amount) || 0);
+        if (isoDate === yesterdayStr) yesterdayTotal += (Number(t.amount) || 0);
       }
     });
 
@@ -1882,19 +1932,17 @@
     applyFilter();
   }
 
-  function applyFilter() {
+  function getFilteredTransactions() {
     const fromDate = document.getElementById('filterFrom').value;
     const toDate = document.getElementById('filterTo').value;
     const fType = document.getElementById('filterType').value;
     const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
 
-    let pInc = 0;
-    let pExp = 0;
-    let pFood = 0;
-
-    const filtered = allTransactions.filter(item => {
-      if (fromDate && item.date < fromDate) return false;
-      if (toDate && item.date > toDate) return false;
+    return allTransactions.filter(item => {
+      const isoDate = normalizeDateToISO(item.date);
+      const dParts = getFormattedDateParts(item.date);
+      if (fromDate && isoDate < fromDate) return false;
+      if (toDate && isoDate > toDate) return false;
 
       if (fType === 'Income' && item.type !== 'Income') return false;
       if (fType === 'Expense' && item.type !== 'Expense') return false;
@@ -1907,11 +1955,20 @@
         const noteMatch = String(item.notes || "").toLowerCase().includes(searchQuery);
         const amtMatch = String(item.amount || "").includes(searchQuery);
         const modeMatch = String(item.mode || "").toLowerCase().includes(searchQuery);
-        if (!srcMatch && !noteMatch && !amtMatch && !modeMatch) return false;
+        const dateMatch = dParts.dmy.includes(searchQuery) || dParts.week.toLowerCase().includes(searchQuery) || isoDate.includes(searchQuery);
+        if (!srcMatch && !noteMatch && !amtMatch && !modeMatch && !dateMatch) return false;
       }
 
       return true;
     });
+  }
+
+  function applyFilter() {
+    const filtered = getFilteredTransactions();
+
+    let pInc = 0;
+    let pExp = 0;
+    let pFood = 0;
 
     filtered.forEach(item => {
       if (item.type === 'Income') pInc += Number(item.amount);
@@ -1995,6 +2052,9 @@
         prefix = isOut ? '↗ ' : '↙ ';
       }
 
+      const dParts = getFormattedDateParts(item.date);
+      const weekHtml = dParts.week ? `<span class="week-tag">(${dParts.week})</span>` : '';
+
       const foodTag = (item.type === 'Expense' && isFoodExpense(item.source)) 
         ? `<span class="food-badge">🍔 FOOD</span>` : '';
       const loanTag = (item.type === 'Loan') 
@@ -2008,7 +2068,7 @@
           <div class="tx-left">
             <span class="tx-source">${item.source} <span class="badge">${item.mode}</span>${foodTag}${loanTag}</span>
             <span class="tx-meta">
-              <span>📅 ${item.date} ${item.notes ? '• 📝 ' + item.notes : ''}</span>
+              <span>📅 <strong>${dParts.dmy}</strong> ${weekHtml} ${item.notes ? '• 📝 ' + item.notes : ''}</span>
               ${billBtn}
             </span>
           </div>
@@ -2027,49 +2087,26 @@
   function printDateRangeReport() {
     const fromDate = document.getElementById('filterFrom').value;
     const toDate = document.getElementById('filterTo').value;
-    const dateLabel = (fromDate && toDate)
-      ? (fromDate === toDate ? fromDate : `${fromDate} to ${toDate}`)
-      : (fromDate ? `From ${fromDate}` : (toDate ? `Up to ${toDate}` : "All Dates"));
+    const fType = document.getElementById('filterType').value;
+    const searchQuery = document.getElementById('searchInput').value.trim();
 
-    const chronoTx = [...allTransactions].reverse();
+    const isKeywordOrTypeFiltered = (searchQuery.length > 0) || (fType !== 'ALL');
+    const filteredList = getFilteredTransactions();
 
-    let upiOpen = 0, cashOpen = 0;
-    let upiInList = [], upiOutList = [];
-    let cashInList = [], cashOutList = [];
-    let periodRows = [];
-
-    chronoTx.forEach(item => {
-      const amt = Number(item.amount) || 0;
-      let upiDelta = 0;
-      let cashDelta = 0;
-
-      if (item.type === 'Income') {
-        if (item.mode === 'UPI') upiDelta = amt;
-        if (item.mode === 'Cash') cashDelta = amt;
-      } else if (item.type === 'Expense') {
-        if (item.mode === 'UPI') upiDelta = -amt;
-        if (item.mode === 'Cash') cashDelta = -amt;
-      } else if (item.type === 'Transfer') {
-        if (item.mode === 'Cash to UPI') { cashDelta = -amt; upiDelta = amt; }
-        if (item.mode === 'UPI to Cash') { upiDelta = -amt; cashDelta = amt; }
-      } else if (item.type === 'Loan') {
-        if (item.mode === 'Took Loan (UPI)' || item.mode === 'Loan Returned (UPI)') upiDelta = amt;
-        if (item.mode === 'Gave Loan (UPI)' || item.mode === 'Repaid Loan (UPI)') upiDelta = -amt;
-        if (item.mode === 'Took Loan (Cash)' || item.mode === 'Loan Returned (Cash)') cashDelta = amt;
-        if (item.mode === 'Gave Loan (Cash)' || item.mode === 'Repaid Loan (Cash)') cashDelta = -amt;
-      }
-
-      if (fromDate && item.date < fromDate) {
-        upiOpen += upiDelta;
-        cashOpen += cashDelta;
-      } else if (!toDate || item.date <= toDate) {
-        periodRows.push(item);
-        if (upiDelta > 0) upiInList.push(upiDelta);
-        if (upiDelta < 0) upiOutList.push(Math.abs(upiDelta));
-        if (cashDelta > 0) cashInList.push(cashDelta);
-        if (cashDelta < 0) cashOutList.push(Math.abs(cashDelta));
-      }
+    const chronoFiltered = [...filteredList].sort((a, b) => {
+      const da = normalizeDateToISO(a.date);
+      const db = normalizeDateToISO(b.date);
+      if (da !== db) return da.localeCompare(db);
+      return (a.rowNumber || 0) - (b.rowNumber || 0);
     });
+
+    const fromFormatted = fromDate ? getFormattedDateParts(fromDate).dmy : "";
+    const toFormatted = toDate ? getFormattedDateParts(toDate).dmy : "";
+    const todayParts = getFormattedDateParts(getTodayISO());
+
+    const dateLabel = (fromFormatted && toFormatted)
+      ? (fromFormatted === toFormatted ? fromFormatted : `${fromFormatted} to ${toFormatted}`)
+      : (fromFormatted ? `From ${fromFormatted}` : (toFormatted ? `Up to ${toFormatted}` : "All Dates"));
 
     const sumArr = arr => arr.reduce((a, b) => a + b, 0);
     const fmtExpression = arr => {
@@ -2079,63 +2116,170 @@
       return `${arr.join(" + ")} = <strong>${formatINR(total)}</strong>`;
     };
 
-    const upiTotalIn = sumArr(upiInList);
-    const upiTotalOut = sumArr(upiOutList);
-    const upiClose = upiOpen + upiTotalIn - upiTotalOut;
+    let filterInfoText = "";
+    if (fType !== 'ALL') filterInfoText += ` • Type: <strong>${fType}</strong>`;
+    if (searchQuery) filterInfoText += ` • Search: <strong>"${searchQuery}"</strong>`;
 
-    const cashTotalIn = sumArr(cashInList);
-    const cashTotalOut = sumArr(cashOutList);
-    const cashClose = cashOpen + cashTotalIn - cashTotalOut;
+    let summarySectionHtml = "";
 
-    const txRowsHtml = periodRows.map(tx => `
-      <tr>
-        <td>${tx.date}</td>
-        <td>${tx.type}</td>
-        <td>${tx.source}</td>
-        <td>${tx.mode}</td>
-        <td>${tx.notes || "-"}</td>
-        <td class="p-num">${formatINR(tx.amount)}</td>
-      </tr>
-    `).join('');
+    if (!isKeywordOrTypeFiltered) {
+      const allChrono = [...allTransactions].sort((a, b) => {
+        const da = normalizeDateToISO(a.date);
+        const db = normalizeDateToISO(b.date);
+        if (da !== db) return da.localeCompare(db);
+        return (a.rowNumber || 0) - (b.rowNumber || 0);
+      });
+
+      let runningBal = 0;
+      const dailyMap = {};
+
+      allChrono.forEach(item => {
+        const isoDate = normalizeDateToISO(item.date);
+        const dParts = getFormattedDateParts(item.date);
+        const amt = Number(item.amount) || 0;
+        let inAmt = 0;
+        let outAmt = 0;
+
+        if (item.type === 'Income') {
+          inAmt = amt;
+        } else if (item.type === 'Expense') {
+          outAmt = amt;
+        } else if (item.type === 'Loan') {
+          if (item.mode.startsWith('Took Loan') || item.mode.startsWith('Loan Returned')) inAmt = amt;
+          if (item.mode.startsWith('Gave Loan') || item.mode.startsWith('Repaid Loan')) outAmt = amt;
+        }
+
+        const inRange = (!fromDate || isoDate >= fromDate) && (!toDate || isoDate <= toDate);
+
+        if (!inRange) {
+          if (!fromDate || isoDate < fromDate) {
+            runningBal += (inAmt - outAmt);
+          }
+        } else {
+          if (!dailyMap[isoDate]) {
+            dailyMap[isoDate] = {
+              isoDate: isoDate,
+              dmy: dParts.dmy,
+              week: dParts.week,
+              opening: runningBal,
+              inList: [],
+              outList: [],
+              closing: runningBal
+            };
+          }
+          if (inAmt > 0) {
+            dailyMap[isoDate].inList.push(inAmt);
+            runningBal += inAmt;
+          }
+          if (outAmt > 0) {
+            dailyMap[isoDate].outList.push(outAmt);
+            runningBal -= outAmt;
+          }
+          dailyMap[isoDate].closing = runningBal;
+        }
+      });
+
+      const dayRows = Object.values(dailyMap).sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+
+      let grandIn = 0;
+      let grandOut = 0;
+      const periodOpening = dayRows.length > 0 ? dayRows[0].opening : runningBal;
+      const periodClosing = dayRows.length > 0 ? dayRows[dayRows.length - 1].closing : runningBal;
+
+      const dayRowsHtml = dayRows.map(d => {
+        const dIn = sumArr(d.inList);
+        const dOut = sumArr(d.outList);
+        grandIn += dIn;
+        grandOut += dOut;
+        return `
+          <tr>
+            <td>
+              <span class="p-date-main">${d.dmy}</span>
+              ${d.week ? `<span class="p-date-week">${d.week}</span>` : ''}
+            </td>
+            <td class="p-num">${formatINR(d.opening)}</td>
+            <td><div class="p-breakdown">${fmtExpression(d.inList)}</div></td>
+            <td><div class="p-breakdown">${fmtExpression(d.outList)}</div></td>
+            <td class="p-num">${formatINR(d.closing)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      summarySectionHtml = `
+        <div class="p-sec-title">Day-wise Account Summary (Oldest to Newest)</div>
+        <table class="p-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th class="p-num">Opening Balance</th>
+              <th>Total Income (Inflow)</th>
+              <th>Total Expense (Outflow)</th>
+              <th class="p-num">Closing Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${dayRowsHtml || '<tr><td colspan="5" style="text-align:center;">No transactions in selected date range.</td></tr>'}
+            ${dayRows.length > 0 ? `
+              <tr class="p-total-row">
+                <td>GRAND TOTAL (${dayRows.length} ${dayRows.length === 1 ? 'Day' : 'Days'})</td>
+                <td class="p-num">${formatINR(periodOpening)}</td>
+                <td class="p-num" style="color:#15803d;">${formatINR(grandIn)}</td>
+                <td class="p-num" style="color:#b91c1c;">${formatINR(grandOut)}</td>
+                <td class="p-num">${formatINR(periodClosing)}</td>
+              </tr>
+            ` : ''}
+          </tbody>
+        </table>
+      `;
+    } else {
+      const filteredAmounts = chronoFiltered.map(tx => Number(tx.amount) || 0);
+      summarySectionHtml = `
+        <div class="p-sec-title">Filtered Summary</div>
+        <table class="p-table">
+          <thead>
+            <tr>
+              <th>Filter Criteria</th>
+              <th>Matching Entries</th>
+              <th>Total Breakdown</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="p-total-row">
+              <td>${fType !== 'ALL' ? fType : 'All'} ${searchQuery ? `• "${searchQuery}"` : ''}</td>
+              <td>${chronoFiltered.length}</td>
+              <td><div class="p-breakdown">${fmtExpression(filteredAmounts)}</div></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    const txRowsHtml = chronoFiltered.map(tx => {
+      const dParts = getFormattedDateParts(tx.date);
+      return `
+        <tr>
+          <td>
+            <span class="p-date-main">${dParts.dmy}</span>
+            ${dParts.week ? `<span class="p-date-week">${dParts.week}</span>` : ''}
+          </td>
+          <td>${tx.type}</td>
+          <td>${tx.source}</td>
+          <td>${tx.mode}</td>
+          <td>${tx.notes || "-"}</td>
+          <td class="p-num">${formatINR(tx.amount)}</td>
+        </tr>
+      `;
+    }).join('');
 
     const printHtml = `
       <div class="p-header">
         <h2>Ashik's Personal Finance Statement</h2>
-        <p>Period: <strong>${dateLabel}</strong> • Generated on: ${getTodayISO()}</p>
+        <p>Period: <strong>${dateLabel}</strong>${filterInfoText} • Generated on: <strong>${todayParts.dmy}</strong> (${todayParts.week})</p>
       </div>
 
-      <table class="p-table">
-        <thead>
-          <tr>
-            <th>Account</th>
-            <th>Date</th>
-            <th class="p-num">Opening Balance</th>
-            <th>Total Income (Inflow)</th>
-            <th>Total Expense (Outflow)</th>
-            <th class="p-num">Closing Balance</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>UPI / Bank</strong></td>
-            <td>${dateLabel}</td>
-            <td class="p-num">${formatINR(upiOpen)}</td>
-            <td><div class="p-breakdown">${fmtExpression(upiInList)}</div></td>
-            <td><div class="p-breakdown">${fmtExpression(upiOutList)}</div></td>
-            <td class="p-num">${formatINR(upiClose)}</td>
-          </tr>
-          <tr>
-            <td><strong>Cash in Hand</strong></td>
-            <td>${dateLabel}</td>
-            <td class="p-num">${formatINR(cashOpen)}</td>
-            <td><div class="p-breakdown">${fmtExpression(cashInList)}</div></td>
-            <td><div class="p-breakdown">${fmtExpression(cashOutList)}</div></td>
-            <td class="p-num">${formatINR(cashClose)}</td>
-          </tr>
-        </tbody>
-      </table>
+      ${summarySectionHtml}
 
-      <h4 style="margin: 0 0 8px; font-size: 13px; color: #0f172a;">Detailed Transactions (${periodRows.length})</h4>
+      <div class="p-sec-title">Detailed Transactions (${chronoFiltered.length})</div>
       <table class="p-table">
         <thead>
           <tr>
@@ -2148,7 +2292,7 @@
           </tr>
         </thead>
         <tbody>
-          ${txRowsHtml || '<tr><td colspan="6" style="text-align:center;">No transactions in selected date range.</td></tr>'}
+          ${txRowsHtml || '<tr><td colspan="6" style="text-align:center;">No matching transactions found.</td></tr>'}
         </tbody>
       </table>
     `;
@@ -2182,7 +2326,7 @@
     if (!tx) return;
 
     document.getElementById('editRowNumber').value = tx.rowNumber;
-    document.getElementById('editDate').value = tx.date;
+    document.getElementById('editDate').value = normalizeDateToISO(tx.date);
     document.getElementById('editType').value = tx.type;
     
     updateEditModeOptions(tx.mode);
