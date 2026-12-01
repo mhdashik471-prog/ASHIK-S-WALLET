@@ -191,33 +191,34 @@
     color: #64748b;
   }
   .eye-btn:hover { color: #0f172a; }
-  .forgot-link-row {
+  .forgot-row {
     display: flex;
     justify-content: flex-end;
     margin-top: -6px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
-  .forgot-pass-btn {
+  .forgot-link-btn {
     background: none;
     border: none;
-    color: #2563eb;
+    color: var(--accent);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     padding: 2px 4px;
     transition: 0.15s;
   }
-  .forgot-pass-btn:hover {
-    color: #1d4ed8;
+  .forgot-link-btn:hover {
     text-decoration: underline;
+    color: #1d4ed8;
   }
   .login-error { color: #dc2626; font-size: 12px; font-weight: 600; margin-bottom: 12px; min-height: 16px; }
+  .login-success { color: #16a34a; font-size: 12px; font-weight: 600; margin-bottom: 12px; min-height: 16px; }
 
   .top-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
     padding: 10px 16px;
@@ -246,7 +247,49 @@
   .logout-btn { background: #fee2e2; color: #dc2626; border: none; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
   .logout-btn:hover { background: #fecaca; transform: translateY(-1px); }
 
+  /* BANK ACCOUNT SWITCHER */
+  .bank-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  }
+  .bank-btn {
+    padding: 11px 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    background: transparent;
+    color: #475569;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    letter-spacing: 0.3px;
+  }
+  .bank-btn:hover { background: rgba(226, 232, 240, 0.6); color: #0f172a; }
+  .bank-btn.active.sbi {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  }
+  .bank-btn.active.boi {
+    background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+  }
+
   .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 10px; }
+  .balance-grid.boi-grid { grid-template-columns: 1fr; }
   .b-card {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
@@ -262,6 +305,11 @@
   .b-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18); }
   .b-card.total {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .b-card.boi-single-card {
+    background: linear-gradient(135deg, #431407 0%, #c2410c 100%);
     color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.2);
   }
@@ -371,6 +419,7 @@
   .mom-diff { font-size: 11px; font-weight: 700; margin-top: 2px; }
 
   .type-toggle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .type-toggle.boi-toggle { grid-template-columns: repeat(3, 1fr); }
   .type-btn { padding: 11px 6px; border: 2px solid var(--border); background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.15s; color: #1e293b; }
   .type-btn.active.inc { border-color: var(--income); background: #dcfce7; color: var(--income); }
   .type-btn.active.exp { border-color: var(--expense); background: #fee2e2; color: var(--expense); }
@@ -425,6 +474,7 @@
   .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #64748b; }
 
   .filter-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #f8fafc; padding: 11px; border-radius: 10px; margin: 12px 0; border: 1px solid var(--border); text-align: center; }
+  .filter-summary.boi-summary { grid-template-columns: repeat(2, 1fr); }
   .fs-label { font-size: 11px; color: #64748b; font-weight: 600; }
   .fs-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
   .btn-small { padding: 6px 11px; font-size: 12px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 600; color: #334155; }
@@ -497,16 +547,22 @@
   .cancel-btn { flex: 1; padding: 11px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
   .cancel-btn:hover { background: #e2e8f0; }
 
-  /* DARK GLASS THEME */
+  /* NIGHT / DARK GLASS THEME (Same background position & zoom as Light Mode, just slightly dimmed) */
   body.dark-theme {
     background: linear-gradient(135deg, #020617 0%, #0f172a 100%);
     color: #f1f5f9;
   }
   body.dark-theme.dashboard-bg {
-    background-image: linear-gradient(rgba(2, 6, 23, 0.78), rgba(2, 6, 23, 0.88)), url('https://lh3.googleusercontent.com/d/10QBr91JzDrFQoTJFW09waSl9d0Ffemd1');
+    background-color: #020617;
+    background-image: linear-gradient(rgba(2, 6, 23, 0.78), rgba(2, 6, 23, 0.85)), url('https://lh3.googleusercontent.com/d/10QBr91JzDrFQoTJFW09waSl9d0Ffemd1');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
   }
   body.dark-theme .top-header,
-  body.dark-theme .b-card:not(.total),
+  body.dark-theme .bank-switcher,
+  body.dark-theme .b-card:not(.total):not(.boi-single-card),
   body.dark-theme .spend-pill,
   body.dark-theme .card,
   body.dark-theme .login-card,
@@ -516,6 +572,8 @@
     border-color: rgba(148, 163, 184, 0.22);
     color: #f1f5f9;
   }
+  body.dark-theme .bank-btn:not(.active) { color: #cbd5e1; }
+  body.dark-theme .bank-btn:not(.active):hover { background: rgba(30, 41, 59, 0.9); color: #fff; }
   body.dark-theme .user-chip,
   body.dark-theme .section-title,
   body.dark-theme .tx-source,
@@ -585,7 +643,7 @@
 
   @media print {
     body { background: #fff !important; background-image: none !important; color: #000 !important; padding: 0; margin: 0; display: block; }
-    #loginScreen, #appDashboard, #editModal, #billViewerModal, #forgotPassModal, #loadingOverlay, #toastContainer { display: none !important; }
+    #loginScreen, #appDashboard, #editModal, #billViewerModal, #forgotModal, #loadingOverlay, #toastContainer { display: none !important; }
     #printArea {
       display: block !important;
       width: 100%;
@@ -608,7 +666,7 @@
 
   @media (max-width: 580px) {
     .grid-bottom { grid-template-columns: 1fr; }
-    .type-toggle { grid-template-columns: repeat(2, 1fr); }
+    .type-toggle:not(.boi-toggle) { grid-template-columns: repeat(2, 1fr); }
     .modal-grid { grid-template-columns: 1fr; }
     .mom-summary-grid { grid-template-columns: 1fr; }
     .spend-pills-row { grid-template-columns: 1fr; }
@@ -650,11 +708,35 @@
           </button>
         </div>
       </div>
-      <div class="forgot-link-row">
-        <button type="button" class="forgot-pass-btn" onclick="openForgotModal()">❓ Forgot Password?</button>
+      <div class="forgot-row">
+        <button type="button" class="forgot-link-btn" onclick="openForgotModal()">❓ Forgot Password?</button>
       </div>
       <div class="login-error" id="loginError"></div>
       <button type="submit" class="submit-btn" id="loginBtn">🔓 Unlock Wallet</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="forgotModal">
+  <div class="modal-box" style="max-width: 390px; text-align: left;">
+    <div class="modal-header">
+      <h3>📧 Password Recovery</h3>
+      <button type="button" class="close-modal" onclick="closeForgotModal()">×</button>
+    </div>
+    <p style="font-size: 12.5px; color: #64748b; margin-top: 0; margin-bottom: 14px; line-height: 1.45;">
+      Enter your registered username or email. Your wallet password will be sent directly to your registered Gmail address.
+    </p>
+    <form id="forgotForm">
+      <div class="modal-group">
+        <label>👤 Username / Email</label>
+        <input type="text" id="forgotIdentifier" placeholder="Enter username or registered email" required>
+      </div>
+      <div class="login-error" id="forgotError" style="margin-bottom: 8px;"></div>
+      <div class="login-success hidden" id="forgotSuccess" style="margin-bottom: 8px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="closeForgotModal()">✖️ Cancel</button>
+        <button type="submit" class="submit-btn" id="forgotSubmitBtn">📩 Send Password</button>
+      </div>
     </form>
   </div>
 </div>
@@ -672,17 +754,23 @@
     </div>
   </div>
 
-  <div class="balance-grid">
-    <div class="b-card" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
+  <!-- BANK ACCOUNT SWITCHER -->
+  <div class="bank-switcher">
+    <button type="button" class="bank-btn active sbi" id="bankBtnSBI" onclick="switchBankAccount('SBI')">🏦 SBI (Cash + UPI)</button>
+    <button type="button" class="bank-btn boi" id="bankBtnBOI" onclick="switchBankAccount('BOI')">🏛️ BOI (UPI Only)</button>
+  </div>
+
+  <div class="balance-grid" id="balanceGrid">
+    <div class="b-card" id="cashCardBox" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
       <div class="b-label">💵 Cash in Hand</div>
       <div class="b-val" id="cashBal">₹•••••</div>
     </div>
-    <div class="b-card" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
-      <div class="b-label">📲 UPI / Bank</div>
+    <div class="b-card" id="upiCardBox" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
+      <div class="b-label" id="upiCardLabel">📲 UPI / Bank</div>
       <div class="b-val" id="upiBal">₹•••••</div>
     </div>
-    <div class="b-card total" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
-      <div class="b-label">💰 Total Balance</div>
+    <div class="b-card total" id="totalCardBox" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
+      <div class="b-label" id="totalCardLabel">💰 Total Balance</div>
       <div class="b-val" id="totalBal">₹•••••</div>
     </div>
   </div>
@@ -699,7 +787,7 @@
   </div>
 
   <div class="card">
-    <div class="type-toggle">
+    <div class="type-toggle" id="typeToggleRow">
       <button type="button" class="type-btn active inc" id="btnInc" onclick="switchTabWithLoader('Income')">💰 + Income</button>
       <button type="button" class="type-btn exp" id="btnExp" onclick="switchTabWithLoader('Expense')">💸 - Expense</button>
       <button type="button" class="type-btn trn" id="btnTrn" onclick="switchTabWithLoader('Transfer')">⇄ Transfer</button>
@@ -823,14 +911,14 @@
             <option value="ALL">📋 All Transactions</option>
             <option value="Income">💰 Income Only</option>
             <option value="Expense">💸 Expense Only</option>
-            <option value="Food">🍔 Food Expenses</option>
+            <option value="Food" id="filterFoodOpt">🍔 Food Expenses</option>
             <option value="Loan">🤝 All Loans</option>
-            <option value="Transfer">⇄ Self Transfers</option>
+            <option value="Transfer" id="filterTransferOpt">⇄ Self Transfers</option>
           </select>
         </div>
       </div>
 
-      <div class="filter-summary">
+      <div class="filter-summary" id="filterSummaryGrid">
         <div>
           <div class="fs-label">📈 Period Income</div>
           <div class="fs-val inc-text" id="periodInc">₹0</div>
@@ -839,7 +927,7 @@
           <div class="fs-label">📉 Period Expense</div>
           <div class="fs-val exp-text" id="periodExp">₹0</div>
         </div>
-        <div>
+        <div id="periodFoodBox">
           <div class="fs-label">🍔 Food Expense</div>
           <div class="fs-val" style="color:#c2410c;" id="periodFood">₹0</div>
         </div>
@@ -847,29 +935,6 @@
 
       <div class="tx-list" id="txList">⏳ Loading transactions...</div>
     </div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="forgotPassModal">
-  <div class="modal-box" style="max-width: 400px;">
-    <div class="modal-header">
-      <h3>📧 Password Recovery</h3>
-      <button type="button" class="close-modal" onclick="closeForgotModal()">×</button>
-    </div>
-    <form id="forgotForm">
-      <div class="modal-group">
-        <label>👤 Enter Your Username</label>
-        <input type="text" id="forgotUsername" placeholder="Enter registered username" required>
-      </div>
-      <div style="font-size: 12px; color: #64748b; margin-bottom: 12px; line-height: 1.4;">
-        Your password will be sent directly to the registered email linked to your Google account.
-      </div>
-      <div class="login-error" id="forgotMsg" style="margin-bottom: 10px;"></div>
-      <div class="modal-actions">
-        <button type="button" class="cancel-btn" onclick="closeForgotModal()">✖️ Cancel</button>
-        <button type="submit" class="submit-btn" id="sendForgotBtn">📨 Send to Email</button>
-      </div>
-    </form>
   </div>
 </div>
 
@@ -893,7 +958,7 @@
           <select id="editType" onchange="updateEditModeOptions()" required>
             <option value="Income">💰 Income</option>
             <option value="Expense">💸 Expense</option>
-            <option value="Transfer">⇄ Transfer</option>
+            <option value="Transfer" id="editTransferOpt">⇄ Transfer</option>
             <option value="Loan">🤝 Loan</option>
           </select>
         </div>
@@ -957,6 +1022,7 @@
   const DEFAULT_PHOTO = "https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2";
   const LOADER_DURATION = 500;
 
+  let currentAccount = "SBI";
   let currentType = "Income";
   let allTransactions = [];
   let isMoreOpen = false;
@@ -968,63 +1034,81 @@
 
   const WEEK_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-  function openForgotModal() {
-    const prefillUser = document.getElementById('loginUser').value.trim();
-    document.getElementById('forgotUsername').value = prefillUser;
-    document.getElementById('forgotMsg').innerText = "";
-    document.getElementById('forgotMsg').style.color = "#dc2626";
-    document.getElementById('forgotPassModal').classList.remove('hidden');
-    setTimeout(() => document.getElementById('forgotUsername').focus(), 100);
+  function switchBankAccount(account) {
+    if (currentAccount === account) return;
+    currentAccount = account;
+    applyAccountModeUI();
+    loadData(true);
+    showToast(account === 'BOI' ? "🏛️ Switched to BOI (UPI Only)" : "🏦 Switched to SBI (Cash + UPI)", "info");
   }
 
-  function closeForgotModal() {
-    document.getElementById('forgotPassModal').classList.add('hidden');
+  function applyAccountModeUI() {
+    const isBOI = (currentAccount === 'BOI');
+
+    document.getElementById('bankBtnSBI').classList.toggle('active', !isBOI);
+    document.getElementById('bankBtnBOI').classList.toggle('active', isBOI);
+
+    // Balance Grid Layout: On BOI, show ONLY ONE card ("💰 BOI UPI Balance")
+    const balGrid = document.getElementById('balanceGrid');
+    const cashBox = document.getElementById('cashCardBox');
+    const upiBox = document.getElementById('upiCardBox');
+    const totalBox = document.getElementById('totalCardBox');
+    const upiLbl = document.getElementById('upiCardLabel');
+
+    if (isBOI) {
+      balGrid.classList.add('boi-grid');
+      cashBox.classList.add('hidden');
+      totalBox.classList.add('hidden');
+      upiBox.classList.add('boi-single-card');
+      upiLbl.innerText = "💰 BOI UPI Balance";
+    } else {
+      balGrid.classList.remove('boi-grid');
+      cashBox.classList.remove('hidden');
+      totalBox.classList.remove('hidden');
+      upiBox.classList.remove('boi-single-card');
+      upiLbl.innerText = "📲 UPI / Bank";
+    }
+
+    // Type Toggle & Food Expense Summary Visibility
+    const toggleRow = document.getElementById('typeToggleRow');
+    const btnTrn = document.getElementById('btnTrn');
+    const filterTrnOpt = document.getElementById('filterTransferOpt');
+    const filterFoodOpt = document.getElementById('filterFoodOpt');
+    const editTrnOpt = document.getElementById('editTransferOpt');
+    const summaryGrid = document.getElementById('filterSummaryGrid');
+    const foodBox = document.getElementById('periodFoodBox');
+
+    if (isBOI) {
+      toggleRow.classList.add('boi-toggle');
+      btnTrn.classList.add('hidden');
+      if (filterTrnOpt) filterTrnOpt.classList.add('hidden');
+      if (filterFoodOpt) filterFoodOpt.classList.add('hidden');
+      if (editTrnOpt) editTrnOpt.classList.add('hidden');
+      if (summaryGrid) summaryGrid.classList.add('boi-summary');
+      if (foodBox) foodBox.classList.add('hidden');
+
+      if (document.getElementById('filterType').value === 'Transfer' || document.getElementById('filterType').value === 'Food') {
+        document.getElementById('filterType').value = 'ALL';
+      }
+      if (currentType === 'Transfer') {
+        currentType = 'Income';
+      }
+    } else {
+      toggleRow.classList.remove('boi-toggle');
+      btnTrn.classList.remove('hidden');
+      if (filterTrnOpt) filterTrnOpt.classList.remove('hidden');
+      if (filterFoodOpt) filterFoodOpt.classList.remove('hidden');
+      if (editTrnOpt) editTrnOpt.classList.remove('hidden');
+      if (summaryGrid) summaryGrid.classList.remove('boi-summary');
+      if (foodBox) foodBox.classList.remove('hidden');
+    }
+
+    setType(currentType);
   }
-
-  document.getElementById('forgotForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const uname = document.getElementById('forgotUsername').value.trim();
-    const msgEl = document.getElementById('forgotMsg');
-    const btn = document.getElementById('sendForgotBtn');
-
-    if (!uname) return;
-
-    msgEl.innerText = "";
-    btn.disabled = true;
-    showLoader("📨 Sending email...");
-
-    const minDelay = new Promise(r => setTimeout(r, LOADER_DURATION));
-    const req = fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "forgot_password",
-        username: uname
-      })
-    }).then(res => res.json());
-
-    Promise.all([req, minDelay])
-      .then(([data]) => {
-        hideLoader();
-        btn.disabled = false;
-        if (data && data.status === "sent") {
-          closeForgotModal();
-          showToast("✅ " + (data.message || "Password sent to your registered email!"), "success");
-        } else {
-          msgEl.style.color = "#dc2626";
-          msgEl.innerText = "❌ " + (data && data.message ? data.message : "Username not found or email action not configured in Apps Script.");
-        }
-      })
-      .catch(() => {
-        hideLoader();
-        btn.disabled = false;
-        msgEl.style.color = "#dc2626";
-        msgEl.innerText = "⚠️ Connection error. Please check your internet or Apps Script.";
-      });
-  });
 
   function normalizeDateToISO(dateStr) {
     if (!dateStr) return "";
-    const raw = String(dateStr).trim();
+    const raw = String(dateStr).trim().replace(/^'/, "");
     if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
 
     const dmy = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
@@ -1060,6 +1144,62 @@
     const dmy = `${match[3]}-${match[2]}-${match[1]}`;
     return { dmy, week: weekName };
   }
+
+  function openForgotModal() {
+    document.getElementById('forgotIdentifier').value = document.getElementById('loginUser').value.trim();
+    document.getElementById('forgotError').innerText = "";
+    const succEl = document.getElementById('forgotSuccess');
+    succEl.innerText = "";
+    succEl.classList.add('hidden');
+    document.getElementById('forgotModal').classList.remove('hidden');
+  }
+
+  function closeForgotModal() {
+    document.getElementById('forgotModal').classList.add('hidden');
+  }
+
+  document.getElementById('forgotForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('forgotSubmitBtn');
+    const errEl = document.getElementById('forgotError');
+    const succEl = document.getElementById('forgotSuccess');
+    const identifier = document.getElementById('forgotIdentifier').value.trim();
+
+    if (!identifier) return;
+
+    errEl.innerText = "";
+    succEl.classList.add('hidden');
+    btn.disabled = true;
+    showLoader("📩 Sending email...");
+
+    const minDelay = new Promise(resolve => setTimeout(resolve, LOADER_DURATION));
+    const apiCall = fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "forgot_password",
+        username: identifier
+      })
+    }).then(res => res.json());
+
+    Promise.all([apiCall, minDelay])
+    .then(([data]) => {
+      hideLoader();
+      btn.disabled = false;
+
+      if (data.status === 'sent' || data.status === 'success') {
+        succEl.innerText = "✅ " + (data.message || "Password has been sent to your registered Gmail!");
+        succEl.classList.remove('hidden');
+        showToast("📧 Recovery email sent!", "success");
+      } else {
+        errEl.innerText = "❌ " + (data.message || "User not found or email not configured.");
+      }
+    })
+    .catch(() => {
+      hideLoader();
+      btn.disabled = false;
+      errEl.innerText = "⚠️ Connection error. Please check Apps Script deployment.";
+    });
+  });
 
   function populateExpenseMonthSelector() {
     const select = document.getElementById('expenseChartPeriod');
@@ -1117,7 +1257,7 @@
     const isDark = document.body.classList.toggle("dark-theme");
     localStorage.setItem("ashik_wallet_theme", isDark ? "dark" : "light");
     document.getElementById("themeBtn").innerText = isDark ? "☀️" : "🌙";
-    showToast(isDark ? "🌙 Dark Glass Mode Enabled" : "☀️ Light Glass Mode Enabled", "info");
+    showToast(isDark ? "🌙 Night Mode Enabled" : "☀️ Day Mode Enabled", "info");
   }
 
   function animateValue(el, start, end, duration = 650) {
@@ -1244,9 +1384,9 @@
     const titleEl = document.getElementById('masterBtnTitle');
     const badgeEl = document.getElementById('masterToggleLabel');
     if (currentType === 'Loan') {
-      titleEl.innerText = "📜 Loan Transaction History";
+      titleEl.innerText = `📜 ${currentAccount} Loan Transaction History`;
     } else {
-      titleEl.innerText = "📊 More Insights & History";
+      titleEl.innerText = `📊 ${currentAccount} Insights & History`;
     }
     badgeEl.innerText = isMoreOpen ? "▲ Tap to Hide" : "▼ Tap to Open";
   }
@@ -1289,6 +1429,7 @@
     const periodSelect = document.getElementById('expenseChartPeriod');
     const selectedPeriod = periodSelect ? periodSelect.value : 'ALL';
     const categoryTotals = {};
+    let totalPeriodExpense = 0;
 
     allTransactions.forEach(t => {
       if (t.type === 'Expense') {
@@ -1297,7 +1438,9 @@
           if (!isoDate || !isoDate.startsWith(selectedPeriod)) return;
         }
         const key = String(t.source || "Other").trim();
-        categoryTotals[key] = (categoryTotals[key] || 0) + (Number(t.amount) || 0);
+        const amt = Number(t.amount) || 0;
+        categoryTotals[key] = (categoryTotals[key] || 0) + amt;
+        totalPeriodExpense += amt;
       }
     });
 
@@ -1306,7 +1449,12 @@
     }
 
     const sortedEntries = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
-    const labels = sortedEntries.map(e => `${e[0]} (${formatINR(e[1])})`);
+    // Side legend shows Category + Percentage (%)
+    const labels = sortedEntries.map(e => {
+      const pct = totalPeriodExpense > 0 ? ((e[1] / totalPeriodExpense) * 100).toFixed(1) : "0.0";
+      return `${e[0]} (${pct}%)`;
+    });
+    const rawNames = sortedEntries.map(e => e[0]);
     const values = sortedEntries.map(e => e[1]);
 
     expenseChartInstance = new Chart(ctx, {
@@ -1328,9 +1476,13 @@
           legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } },
           tooltip: {
             callbacks: {
+              // Hovering / Tapping on doughnut slice shows exact Amount (₹)
               label: function(context) {
                 if (!values.length) return ' ₹0';
-                return ` ${context.label}`;
+                const idx = context.dataIndex;
+                const catName = rawNames[idx] || "";
+                const amtVal = values[idx] || 0;
+                return ` ${catName}: ${formatINR(amtVal)}`;
               }
             }
           }
@@ -1446,7 +1598,7 @@
           {
             label: currLabel,
             data: currData,
-            backgroundColor: '#2563eb',
+            backgroundColor: currentAccount === 'BOI' ? '#ea580c' : '#2563eb',
             borderRadius: 5
           }
         ]
@@ -1521,6 +1673,7 @@
     initTheme();
     populateExpenseMonthSelector();
     setDynamicGreeting();
+    applyAccountModeUI();
     const savedAuth = sessionStorage.getItem("ashik_finance_auth");
     if (savedAuth) {
       const authData = JSON.parse(savedAuth);
@@ -1553,6 +1706,8 @@
     setDynamicGreeting();
     runWithLoader("⏳ Please wait", LOADER_DURATION, () => {
       sessionStorage.removeItem("ashik_finance_auth");
+      currentAccount = "SBI";
+      applyAccountModeUI();
       isBalanceHidden = true;
       document.getElementById("privacyBtn").innerText = "🙈";
       document.getElementById("cashBal").innerText = "₹•••••";
@@ -1583,6 +1738,7 @@
       method: "POST",
       body: JSON.stringify({
         action: "login",
+        account: "SBI",
         username: username,
         password: password
       })
@@ -1594,6 +1750,8 @@
       btn.disabled = false;
 
       if (data.status === 'authenticated') {
+        currentAccount = "SBI";
+        applyAccountModeUI();
         const finalPhoto = data.photoUrl || DEFAULT_PHOTO;
         sessionStorage.setItem("ashik_finance_auth", JSON.stringify({
           photoUrl: finalPhoto,
@@ -1676,6 +1834,8 @@
   }
 
   function getRowConfig(type) {
+    const isBOI = (currentAccount === 'BOI');
+
     if (type === 'Transfer') {
       return {
         modeLabel: "🔄 Transfer Direction",
@@ -1695,7 +1855,12 @@
         sourcePlaceholder: "Enter friend / person name...",
         sourceDefault: "",
         listId: "peopleList",
-        modeOptions: `
+        modeOptions: isBOI ? `
+          <option value="Gave Loan (UPI)">📤 Gave Loan (UPI)</option>
+          <option value="Took Loan (UPI)">📥 Took Loan (UPI)</option>
+          <option value="Loan Returned (UPI)">✅ Loan Returned (UPI)</option>
+          <option value="Repaid Loan (UPI)">🔁 Repaid Loan (UPI)</option>
+        ` : `
           <option value="Gave Loan (UPI)">📤 Gave Loan (UPI)</option>
           <option value="Gave Loan (Cash)">📤 Gave Loan (Cash)</option>
           <option value="Took Loan (UPI)">📥 Took Loan (UPI)</option>
@@ -1713,7 +1878,9 @@
         sourcePlaceholder: type === 'Income' ? "Salary, T spot, B&B..." : "Petrol, Tea, Save...",
         sourceDefault: "",
         listId: "sourceList",
-        modeOptions: `
+        modeOptions: isBOI ? `
+          <option value="UPI">📲 UPI (BOI)</option>
+        ` : `
           <option value="UPI">📲 UPI</option>
           <option value="Cash">💵 Cash</option>
         `
@@ -1787,7 +1954,7 @@
     addBtn.disabled = rows.length >= MAX_ROWS;
 
     const saveBtn = document.getElementById('saveBtn');
-    saveBtn.innerText = rows.length > 1 ? `💾 Save All ${rows.length} Entries` : `💾 Save Transaction`;
+    saveBtn.innerText = rows.length > 1 ? `💾 Save All ${rows.length} Entries (${currentAccount})` : `💾 Save to ${currentAccount}`;
   }
 
   document.getElementById('txForm').addEventListener('keydown', function(e) {
@@ -1815,6 +1982,7 @@
   });
 
   function setType(type) {
+    if (currentAccount === 'BOI' && type === 'Transfer') type = 'Income';
     currentType = type;
     document.getElementById('btnInc').classList.toggle('active', type === 'Income');
     document.getElementById('btnExp').classList.toggle('active', type === 'Expense');
@@ -1837,6 +2005,7 @@
     }
 
     updateMasterButtonLabel();
+    updateRowControls();
 
     const cfg = getRowConfig(type);
     const rows = document.querySelectorAll('#entriesContainer .entry-row');
@@ -1939,7 +2108,7 @@
 
     const listEl = document.getElementById('personLoanList');
     if (activePeople.length === 0) {
-      listEl.innerHTML = `<div style="color:#64748b; font-size:13px;">✅ All loans are settled! No pending balances.</div>`;
+      listEl.innerHTML = `<div style="color:#64748b; font-size:13px;">✅ All ${currentAccount} loans are settled! No pending balances.</div>`;
       return;
     }
 
@@ -1994,11 +2163,11 @@
   }
 
   function loadData(withOverlay = false) {
-    if (withOverlay) showLoader("⏳ Please wait");
+    if (withOverlay) showLoader(`⏳ Loading ${currentAccount}...`);
     document.getElementById('txList').innerHTML = "<div style='color:#64748b; font-size:13px; padding:10px 0;'>⏳ Fetching latest data...</div>";
     
     const minDelay = withOverlay ? new Promise(r => setTimeout(r, LOADER_DURATION)) : Promise.resolve();
-    const req = fetch(SCRIPT_URL).then(res => res.json());
+    const req = fetch(`${SCRIPT_URL}?account=${encodeURIComponent(currentAccount)}`).then(res => res.json());
 
     Promise.all([req, minDelay])
       .then(([data]) => {
@@ -2154,7 +2323,7 @@
       const dParts = getFormattedDateParts(item.date);
       const weekHtml = dParts.week ? `<span class="week-tag">(${dParts.week})</span>` : '';
 
-      const foodTag = (item.type === 'Expense' && isFoodExpense(item.source)) 
+      const foodTag = (currentAccount !== 'BOI' && item.type === 'Expense' && isFoodExpense(item.source)) 
         ? `<span class="food-badge">🍔 FOOD</span>` : '';
       const loanTag = (item.type === 'Loan') 
         ? `<span class="loan-badge">🤝 LOAN</span>` : '';
@@ -2305,7 +2474,7 @@
       }).join('');
 
       summarySectionHtml = `
-        <div class="p-sec-title">Day-wise Account Summary (Oldest to Newest)</div>
+        <div class="p-sec-title">Day-wise ${currentAccount} Account Summary (Oldest to Newest)</div>
         <table class="p-table">
           <thead>
             <tr>
@@ -2333,7 +2502,7 @@
     } else {
       const filteredAmounts = chronoFiltered.map(tx => Number(tx.amount) || 0);
       summarySectionHtml = `
-        <div class="p-sec-title">Filtered Summary</div>
+        <div class="p-sec-title">Filtered Summary (${currentAccount})</div>
         <table class="p-table">
           <thead>
             <tr>
@@ -2372,7 +2541,7 @@
 
     const printHtml = `
       <div class="p-header">
-        <h2>Ashik's Personal Finance Statement</h2>
+        <h2>Ashik's Personal Finance Statement (${currentAccount} Account)</h2>
         <p>Period: <strong>${dateLabel}</strong>${filterInfoText} • Generated on: <strong>${todayParts.dmy}</strong> (${todayParts.week})</p>
       </div>
 
@@ -2523,6 +2692,7 @@
       method: "POST",
       body: JSON.stringify({
         action: "edit",
+        account: currentAccount,
         rowNumber: document.getElementById('editRowNumber').value,
         date: document.getElementById('editDate').value,
         type: editType,
@@ -2572,6 +2742,7 @@
       method: "POST",
       body: JSON.stringify({
         action: "delete",
+        account: currentAccount,
         rowNumber: rowNumber
       })
     }).then(res => res.json());
@@ -2634,6 +2805,7 @@
       method: "POST",
       body: JSON.stringify({
         action: "add_batch",
+        account: currentAccount,
         entries: entries
       })
     }).then(res => res.json());
@@ -2646,7 +2818,7 @@
       btn.disabled = false;
       updateRowControls();
       if (data && data.transactions) applyPayloadToUI(data);
-      showToast(`✅ ${entries.length} ${entries.length > 1 ? 'entries' : 'entry'} saved!`, "success");
+      showToast(`✅ Saved to ${currentAccount}!`, "success");
       const firstSource = document.querySelector('#entriesContainer .f-source');
       if (firstSource) firstSource.focus();
     })
