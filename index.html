@@ -167,10 +167,20 @@
   .login-title {
     font-size: 22px;
     font-weight: 800;
+    margin: 0 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .login-title-text {
     background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    margin: 0 0 5px;
+  }
+  .emoji-normal {
+    -webkit-text-fill-color: initial;
+    color: initial;
   }
   .login-sub { font-size: 12px; color: #64748b; margin-bottom: 22px; font-weight: 500; }
   .login-group { text-align: left; margin-bottom: 14px; }
@@ -419,7 +429,6 @@
   .mom-diff { font-size: 11px; font-weight: 700; margin-top: 2px; }
 
   .type-toggle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-  .type-toggle.boi-toggle { grid-template-columns: repeat(3, 1fr); }
   .type-btn { padding: 11px 6px; border: 2px solid var(--border); background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.15s; color: #1e293b; }
   .type-btn.active.inc { border-color: var(--income); background: #dcfce7; color: var(--income); }
   .type-btn.active.exp { border-color: var(--expense); background: #fee2e2; color: var(--expense); }
@@ -666,7 +675,7 @@
 
   @media (max-width: 580px) {
     .grid-bottom { grid-template-columns: 1fr; }
-    .type-toggle:not(.boi-toggle) { grid-template-columns: repeat(2, 1fr); }
+    .type-toggle { grid-template-columns: repeat(2, 1fr); }
     .modal-grid { grid-template-columns: 1fr; }
     .mom-summary-grid { grid-template-columns: 1fr; }
     .spend-pills-row { grid-template-columns: 1fr; }
@@ -688,7 +697,7 @@
   <div class="login-card">
     <img id="loginPhoto" class="profile-avatar" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik Profile">
     <div class="greeting-badge" id="greetingBadge">☀️ Good Morning</div>
-    <h2 class="login-title">💼 Ashik's Wallet</h2>
+    <h2 class="login-title"><span class="emoji-normal">💼</span><span class="login-title-text">Ashik's Wallet</span></h2>
     <p class="login-sub">🔐 Personal Finance & Ledger</p>
 
     <form id="loginForm">
@@ -756,8 +765,8 @@
 
   <!-- BANK ACCOUNT SWITCHER -->
   <div class="bank-switcher">
-    <button type="button" class="bank-btn active sbi" id="bankBtnSBI" onclick="switchBankAccount('SBI')">🏦 SBI (Cash + UPI)</button>
-    <button type="button" class="bank-btn boi" id="bankBtnBOI" onclick="switchBankAccount('BOI')">🏛️ BOI (UPI Only)</button>
+    <button type="button" class="bank-btn active sbi" id="bankBtnSBI" onclick="switchBankAccount('SBI')">🏦 SBI </button>
+    <button type="button" class="bank-btn boi" id="bankBtnBOI" onclick="switchBankAccount('BOI')">🏛️ BOI )</button>
   </div>
 
   <div class="balance-grid" id="balanceGrid">
@@ -797,6 +806,8 @@
     <datalist id="sourceList"></datalist>
     <datalist id="peopleList"></datalist>
     <datalist id="transferList">
+      <option value="SBI to BOI Transfer">
+      <option value="BOI to SBI Transfer">
       <option value="UPI Exchange">
       <option value="Cash Exchange">
       <option value="ATM Withdrawal">
@@ -958,7 +969,7 @@
           <select id="editType" onchange="updateEditModeOptions()" required>
             <option value="Income">💰 Income</option>
             <option value="Expense">💸 Expense</option>
-            <option value="Transfer" id="editTransferOpt">⇄ Transfer</option>
+            <option value="Transfer">⇄ Transfer</option>
             <option value="Loan">🤝 Loan</option>
           </select>
         </div>
@@ -1020,7 +1031,7 @@
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnshYN6k7Fj4Whboyvs6ccCYBg4QMHhXJOOJ3fyoZMQydS_WWLAHLldZShwtaCl2XOKA/exec";
   const DEFAULT_PHOTO = "https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2";
-  const LOADER_DURATION = 500;
+  const LOADER_DURATION = 0;
 
   let currentAccount = "SBI";
   let currentType = "Income";
@@ -1039,7 +1050,7 @@
     currentAccount = account;
     applyAccountModeUI();
     loadData(true);
-    showToast(account === 'BOI' ? "🏛️ Switched to BOI (UPI Only)" : "🏦 Switched to SBI (Cash + UPI)", "info");
+    showToast(account === 'BOI' ? "🏛️ Switched to BOI " : "🏦 Switched to SBI ", "info");
   }
 
   function applyAccountModeUI() {
@@ -1048,7 +1059,6 @@
     document.getElementById('bankBtnSBI').classList.toggle('active', !isBOI);
     document.getElementById('bankBtnBOI').classList.toggle('active', isBOI);
 
-    // Balance Grid Layout: On BOI, show ONLY ONE card ("💰 BOI UPI Balance")
     const balGrid = document.getElementById('balanceGrid');
     const cashBox = document.getElementById('cashCardBox');
     const upiBox = document.getElementById('upiCardBox');
@@ -1069,36 +1079,19 @@
       upiLbl.innerText = "📲 UPI / Bank";
     }
 
-    // Type Toggle & Food Expense Summary Visibility
-    const toggleRow = document.getElementById('typeToggleRow');
-    const btnTrn = document.getElementById('btnTrn');
-    const filterTrnOpt = document.getElementById('filterTransferOpt');
     const filterFoodOpt = document.getElementById('filterFoodOpt');
-    const editTrnOpt = document.getElementById('editTransferOpt');
     const summaryGrid = document.getElementById('filterSummaryGrid');
     const foodBox = document.getElementById('periodFoodBox');
 
     if (isBOI) {
-      toggleRow.classList.add('boi-toggle');
-      btnTrn.classList.add('hidden');
-      if (filterTrnOpt) filterTrnOpt.classList.add('hidden');
       if (filterFoodOpt) filterFoodOpt.classList.add('hidden');
-      if (editTrnOpt) editTrnOpt.classList.add('hidden');
       if (summaryGrid) summaryGrid.classList.add('boi-summary');
       if (foodBox) foodBox.classList.add('hidden');
-
-      if (document.getElementById('filterType').value === 'Transfer' || document.getElementById('filterType').value === 'Food') {
+      if (document.getElementById('filterType').value === 'Food') {
         document.getElementById('filterType').value = 'ALL';
       }
-      if (currentType === 'Transfer') {
-        currentType = 'Income';
-      }
     } else {
-      toggleRow.classList.remove('boi-toggle');
-      btnTrn.classList.remove('hidden');
-      if (filterTrnOpt) filterTrnOpt.classList.remove('hidden');
       if (filterFoodOpt) filterFoodOpt.classList.remove('hidden');
-      if (editTrnOpt) editTrnOpt.classList.remove('hidden');
       if (summaryGrid) summaryGrid.classList.remove('boi-summary');
       if (foodBox) foodBox.classList.remove('hidden');
     }
@@ -1172,17 +1165,15 @@
     btn.disabled = true;
     showLoader("📩 Sending email...");
 
-    const minDelay = new Promise(resolve => setTimeout(resolve, LOADER_DURATION));
-    const apiCall = fetch(SCRIPT_URL, {
+    fetch(SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify({
         action: "forgot_password",
         username: identifier
       })
-    }).then(res => res.json());
-
-    Promise.all([apiCall, minDelay])
-    .then(([data]) => {
+    })
+    .then(res => res.json())
+    .then(data => {
       hideLoader();
       btn.disabled = false;
 
@@ -1284,7 +1275,7 @@
   function toggleBalancePrivacy() {
     isBalanceHidden = !isBalanceHidden;
     const btn = document.getElementById("privacyBtn");
-    btn.innerText = isBalanceHidden ? "🙈" : "👁️";
+    btn.innerText = isBalanceHidden ? "😵" : "😯";
 
     if (isBalanceHidden) {
       document.getElementById("cashBal").innerText = "₹•••••";
@@ -1321,6 +1312,10 @@
   }
 
   function runWithLoader(message, durationMs, callback) {
+    if (!durationMs || durationMs <= 0) {
+      if (typeof callback === 'function') callback();
+      return;
+    }
     const overlay = document.getElementById('loadingOverlay');
     const textEl = document.getElementById('loadingText');
     textEl.innerText = message || "⏳ Please wait";
@@ -1449,7 +1444,6 @@
     }
 
     const sortedEntries = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
-    // Side legend shows Category + Percentage (%)
     const labels = sortedEntries.map(e => {
       const pct = totalPeriodExpense > 0 ? ((e[1] / totalPeriodExpense) * 100).toFixed(1) : "0.0";
       return `${e[0]} (${pct}%)`;
@@ -1476,7 +1470,6 @@
           legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } },
           tooltip: {
             callbacks: {
-              // Hovering / Tapping on doughnut slice shows exact Amount (₹)
               label: function(context) {
                 if (!values.length) return ' ₹0';
                 const idx = context.dataIndex;
@@ -1674,12 +1667,11 @@
     populateExpenseMonthSelector();
     setDynamicGreeting();
     applyAccountModeUI();
+    hideLoader();
     const savedAuth = sessionStorage.getItem("ashik_finance_auth");
     if (savedAuth) {
       const authData = JSON.parse(savedAuth);
       showDashboard(authData.photoUrl || DEFAULT_PHOTO, authData.displayName, null);
-    } else {
-      runWithLoader("⏳ Please wait", LOADER_DURATION);
     }
   }
 
@@ -1704,22 +1696,20 @@
 
   function logout() {
     setDynamicGreeting();
-    runWithLoader("⏳ Please wait", LOADER_DURATION, () => {
-      sessionStorage.removeItem("ashik_finance_auth");
-      currentAccount = "SBI";
-      applyAccountModeUI();
-      isBalanceHidden = true;
-      document.getElementById("privacyBtn").innerText = "🙈";
-      document.getElementById("cashBal").innerText = "₹•••••";
-      document.getElementById("upiBal").innerText = "₹•••••";
-      document.getElementById("totalBal").innerText = "₹•••••";
-      document.body.classList.remove('dashboard-bg');
-      document.getElementById('loginPass').value = "";
-      document.getElementById('loginPass').type = "password";
-      document.getElementById('loginError').innerText = "";
-      document.getElementById('appDashboard').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
-    });
+    sessionStorage.removeItem("ashik_finance_auth");
+    currentAccount = "SBI";
+    applyAccountModeUI();
+    isBalanceHidden = true;
+    document.getElementById("privacyBtn").innerText = "🙈";
+    document.getElementById("cashBal").innerText = "₹•••••";
+    document.getElementById("upiBal").innerText = "₹•••••";
+    document.getElementById("totalBal").innerText = "₹•••••";
+    document.body.classList.remove('dashboard-bg');
+    document.getElementById('loginPass').value = "";
+    document.getElementById('loginPass').type = "password";
+    document.getElementById('loginError').innerText = "";
+    document.getElementById('appDashboard').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
   }
 
   document.getElementById('loginForm').addEventListener('submit', function(e) {
@@ -1733,8 +1723,7 @@
     btn.disabled = true;
     showLoader("🔐 Unlocking...");
 
-    const minDelay = new Promise(resolve => setTimeout(resolve, LOADER_DURATION));
-    const apiCall = fetch(SCRIPT_URL, {
+    fetch(SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify({
         action: "login",
@@ -1742,10 +1731,9 @@
         username: username,
         password: password
       })
-    }).then(res => res.json());
-
-    Promise.all([apiCall, minDelay])
-    .then(([data]) => {
+    })
+    .then(res => res.json())
+    .then(data => {
       hideLoader();
       btn.disabled = false;
 
@@ -1782,6 +1770,8 @@
     "Shopping",
     "Cloth",
     "Wifi",
+    "SBI to BOI Transfer",
+    "BOI to SBI Transfer",
     "UPI Exchange",
     "Cash Exchange",
     "ATM Withdrawal",
@@ -1799,7 +1789,7 @@
 
   function updatePeopleDatalist(sheetPeople = []) {
     let savedPeople = JSON.parse(localStorage.getItem("custom_loan_people") || "[]");
-    const combined = Array.from(new Set([...savedPeople, ...sheetPeople]));
+    const combined = Array.from(new Set(["SBI", "BOI", ...savedPeople, ...sheetPeople]));
     localStorage.setItem("custom_loan_people", JSON.stringify(combined));
 
     const datalist = document.getElementById("peopleList");
@@ -1840,10 +1830,13 @@
       return {
         modeLabel: "🔄 Transfer Direction",
         sourceLabel: "📝 Transfer Reason",
-        sourcePlaceholder: "UPI Exchange / Cash Exchange",
-        sourceDefault: "UPI Exchange",
+        sourcePlaceholder: isBOI ? "BOI to SBI Transfer" : "SBI to BOI Transfer / UPI Exchange",
+        sourceDefault: isBOI ? "BOI to SBI Transfer" : "SBI to BOI Transfer",
         listId: "transferList",
-        modeOptions: `
+        modeOptions: isBOI ? `
+          <option value="BOI to SBI">🏛️ BOI (UPI) ➔ 🏦 SBI (UPI)</option>
+        ` : `
+          <option value="SBI to BOI">🏦 SBI (UPI) ➔ 🏛️ BOI (UPI)</option>
           <option value="UPI to Cash">📲 UPI to Cash 💵</option>
           <option value="Cash to UPI">💵 Cash to UPI 📲</option>
         `
@@ -1851,8 +1844,8 @@
     } else if (type === 'Loan') {
       return {
         modeLabel: "🤝 Loan Action & Mode",
-        sourceLabel: "👤 Person Name",
-        sourcePlaceholder: "Enter friend / person name...",
+        sourceLabel: "👤 Person / Account Name",
+        sourcePlaceholder: "Enter person name...",
         sourceDefault: "",
         listId: "peopleList",
         modeOptions: isBOI ? `
@@ -1860,6 +1853,7 @@
           <option value="Took Loan (UPI)">📥 Took Loan (UPI)</option>
           <option value="Loan Returned (UPI)">✅ Loan Returned (UPI)</option>
           <option value="Repaid Loan (UPI)">🔁 Repaid Loan (UPI)</option>
+          <option value="BOI to SBI Self Loan">🏦 BOI ➔ SBI (Self Loan)</option>
         ` : `
           <option value="Gave Loan (UPI)">📤 Gave Loan (UPI)</option>
           <option value="Gave Loan (Cash)">📤 Gave Loan (Cash)</option>
@@ -1869,6 +1863,7 @@
           <option value="Loan Returned (Cash)">✅ Loan Returned (Cash)</option>
           <option value="Repaid Loan (UPI)">🔁 Repaid Loan (UPI)</option>
           <option value="Repaid Loan (Cash)">🔁 Repaid Loan (Cash)</option>
+          <option value="SBI to BOI Self Loan">🏛️ SBI ➔ BOI (Self Loan)</option>
         `
       };
     } else {
@@ -1975,14 +1970,31 @@
   });
 
   document.getElementById('entriesContainer').addEventListener('change', function(e) {
-    if (e.target.classList.contains('f-mode') && currentType === 'Transfer') {
+    if (e.target.classList.contains('f-mode')) {
       const row = e.target.closest('.entry-row');
-      row.querySelector('.f-source').value = e.target.value === 'UPI to Cash' ? 'UPI Exchange' : 'Cash Exchange';
+      const val = e.target.value;
+      const srcInput = row.querySelector('.f-source');
+
+      if (currentType === 'Transfer') {
+        if (val === 'SBI to BOI') srcInput.value = 'SBI to BOI Transfer';
+        else if (val === 'BOI to SBI') srcInput.value = 'BOI to SBI Transfer';
+        else if (val === 'UPI to Cash') srcInput.value = 'UPI Exchange';
+        else if (val === 'Cash to UPI') srcInput.value = 'Cash Exchange';
+      } else if (currentType === 'Loan') {
+        if (val === 'BOI to SBI Self Loan') {
+          srcInput.value = 'SBI';
+          row.querySelector('.f-amount').focus();
+        } else if (val === 'SBI to BOI Self Loan') {
+          srcInput.value = 'BOI';
+          row.querySelector('.f-amount').focus();
+        } else if (srcInput.value === 'SBI' || srcInput.value === 'BOI') {
+          srcInput.value = '';
+        }
+      }
     }
   });
 
   function setType(type) {
-    if (currentAccount === 'BOI' && type === 'Transfer') type = 'Income';
     currentType = type;
     document.getElementById('btnInc').classList.toggle('active', type === 'Income');
     document.getElementById('btnExp').classList.toggle('active', type === 'Expense');
@@ -2166,11 +2178,9 @@
     if (withOverlay) showLoader(`⏳ Loading ${currentAccount}...`);
     document.getElementById('txList').innerHTML = "<div style='color:#64748b; font-size:13px; padding:10px 0;'>⏳ Fetching latest data...</div>";
     
-    const minDelay = withOverlay ? new Promise(r => setTimeout(r, LOADER_DURATION)) : Promise.resolve();
-    const req = fetch(`${SCRIPT_URL}?account=${encodeURIComponent(currentAccount)}`).then(res => res.json());
-
-    Promise.all([req, minDelay])
-      .then(([data]) => {
+    fetch(`${SCRIPT_URL}?account=${encodeURIComponent(currentAccount)}`)
+      .then(res => res.json())
+      .then(data => {
         if (withOverlay) hideLoader();
         applyPayloadToUI(data);
       })
@@ -2400,6 +2410,7 @@
 
       let runningBal = 0;
       const dailyMap = {};
+      const isBOI = (currentAccount === 'BOI');
 
       allChrono.forEach(item => {
         const isoDate = normalizeDateToISO(item.date);
@@ -2412,6 +2423,14 @@
           inAmt = amt;
         } else if (item.type === 'Expense') {
           outAmt = amt;
+        } else if (item.type === 'Transfer') {
+          if (isBOI) {
+            if (item.mode === 'SBI to BOI') inAmt = amt;
+            if (item.mode === 'BOI to SBI') outAmt = amt;
+          } else {
+            if (item.mode === 'BOI to SBI') inAmt = amt;
+            if (item.mode === 'SBI to BOI') outAmt = amt;
+          }
         } else if (item.type === 'Loan') {
           if (item.mode.startsWith('Took Loan') || item.mode.startsWith('Loan Returned')) inAmt = amt;
           if (item.mode.startsWith('Gave Loan') || item.mode.startsWith('Repaid Loan')) outAmt = amt;
@@ -2480,8 +2499,8 @@
             <tr>
               <th>Date</th>
               <th class="p-num">Opening Balance</th>
-              <th>Total Income (Inflow)</th>
-              <th>Total Expense (Outflow)</th>
+              <th>Total Inflow</th>
+              <th>Total Outflow</th>
               <th class="p-num">Closing Balance</th>
             </tr>
           </thead>
@@ -2566,9 +2585,7 @@
     `;
 
     document.getElementById('printArea').innerHTML = printHtml;
-    runWithLoader("⏳ Please wait", LOADER_DURATION, () => {
-      window.print();
-    });
+    window.print();
   }
 
   function updateEditModeOptions(selectedMode = null) {
@@ -2585,6 +2602,12 @@
     editBillGroup.classList.toggle('hidden', type !== 'Expense');
 
     if (selectedMode) {
+      if (!Array.from(modeSelect.options).some(o => o.value === selectedMode)) {
+        const opt = document.createElement('option');
+        opt.value = selectedMode;
+        opt.text = selectedMode;
+        modeSelect.appendChild(opt);
+      }
       modeSelect.value = selectedMode;
     }
   }
@@ -2682,13 +2705,12 @@
     const editFile = document.getElementById('editBillFile').files[0];
 
     btn.disabled = true;
-    showLoader("⏳ Please wait");
+    showLoader("⏳ Updating...");
 
     addNameToMemory(editSource, editType === 'Loan');
     const fileData = await processBillFile(editFile);
 
-    const minDelay = new Promise(r => setTimeout(r, LOADER_DURATION));
-    const req = fetch(SCRIPT_URL, {
+    fetch(SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify({
         action: "edit",
@@ -2704,10 +2726,9 @@
         billName: fileData ? fileData.name : "",
         billMime: fileData ? fileData.mime : ""
       })
-    }).then(res => res.json());
-
-    Promise.all([req, minDelay])
-    .then(([data]) => {
+    })
+    .then(res => res.json())
+    .then(data => {
       hideLoader();
       btn.disabled = false;
       closeEditModal();
@@ -2735,20 +2756,18 @@
     }
 
     btn.disabled = true;
-    showLoader("⏳ Please wait");
+    showLoader("⏳ Deleting...");
 
-    const minDelay = new Promise(r => setTimeout(r, LOADER_DURATION));
-    const req = fetch(SCRIPT_URL, {
+    fetch(SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify({
         action: "delete",
         account: currentAccount,
         rowNumber: rowNumber
       })
-    }).then(res => res.json());
-
-    Promise.all([req, minDelay])
-    .then(([data]) => {
+    })
+    .then(res => res.json())
+    .then(data => {
       hideLoader();
       if (data && data.transactions) applyPayloadToUI(data);
       showToast("🗑️ Entry deleted!", "info");
@@ -2768,7 +2787,7 @@
     const rows = document.querySelectorAll('#entriesContainer .entry-row');
     const entries = [];
 
-    showLoader("⏳ Please wait");
+    showLoader("⏳ Saving...");
     btn.disabled = true;
 
     for (const row of rows) {
@@ -2800,18 +2819,16 @@
       return;
     }
 
-    const minDelay = new Promise(r => setTimeout(r, LOADER_DURATION));
-    const req = fetch(SCRIPT_URL, {
+    fetch(SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify({
         action: "add_batch",
         account: currentAccount,
         entries: entries
       })
-    }).then(res => res.json());
-
-    Promise.all([req, minDelay])
-    .then(([data]) => {
+    })
+    .then(res => res.json())
+    .then(data => {
       hideLoader();
       document.getElementById('entriesContainer').innerHTML = "";
       addEntryRow();
