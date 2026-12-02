@@ -310,7 +310,6 @@
     border: 1px solid rgba(255, 255, 255, 0.5);
     transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
     animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    cursor: pointer;
   }
   .b-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18); }
   .b-card.total {
@@ -783,15 +782,15 @@
   </div>
 
   <div class="balance-grid" id="balanceGrid">
-    <div class="b-card" id="cashCardBox" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
+    <div class="b-card" id="cashCardBox">
       <div class="b-label">💵 Cash in Hand</div>
       <div class="b-val" id="cashBal">₹•••••</div>
     </div>
-    <div class="b-card" id="upiCardBox" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
+    <div class="b-card" id="upiCardBox">
       <div class="b-label" id="upiCardLabel">📲 UPI / Bank</div>
       <div class="b-val" id="upiBal">₹•••••</div>
     </div>
-    <div class="b-card total" id="totalCardBox" onclick="toggleBalancePrivacy()" title="Tap to show/hide balance">
+    <div class="b-card total" id="totalCardBox">
       <div class="b-label" id="totalCardLabel">💰 Total Balance</div>
       <div class="b-val" id="totalBal">₹•••••</div>
     </div>
@@ -1454,7 +1453,7 @@
   function toggleBalancePrivacy() {
     isBalanceHidden = !isBalanceHidden;
     const btn = document.getElementById("privacyBtn");
-    btn.innerText = isBalanceHidden ? "😵" : "😯";
+    btn.innerText = isBalanceHidden ? "🙈" : "😯";
 
     if (isBalanceHidden) {
       document.getElementById("cashBal").innerText = "₹•••••";
