@@ -377,38 +377,50 @@
     cursor: pointer;
   }
 
-  .master-more-btn {
-    width: 100%;
-    padding: 14px 18px;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+  /* SEPARATE SECTION NAVIGATION BAR */
+  .section-nav-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(10px);
+    padding: 6px;
     border-radius: 14px;
-    font-size: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  }
+  .sec-nav-btn {
+    padding: 11px 8px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
-    margin-bottom: 16px;
+    background: transparent;
+    color: #cbd5e1;
     transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
   }
-  .master-more-btn:hover {
-    background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
-    transform: translateY(-1px);
+  .sec-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
   }
-  .master-badge {
-    background: rgba(255, 255, 255, 0.16);
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
+  .sec-nav-btn.active {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+  }
+  .sec-nav-btn.active.boi-nav {
+    background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.4);
   }
 
-  #moreContent:not(.hidden) {
-    animation: fadeUp 0.35s ease forwards;
+  .section-view-anim {
+    animation: fadeUp 0.3s ease forwards;
   }
 
   .mom-summary-grid {
@@ -556,7 +568,7 @@
   .cancel-btn { flex: 1; padding: 11px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
   .cancel-btn:hover { background: #e2e8f0; }
 
-  /* NIGHT / DARK GLASS THEME (Same background position & zoom as Light Mode, just slightly dimmed) */
+  /* NIGHT / DARK GLASS THEME */
   body.dark-theme {
     background: linear-gradient(135deg, #020617 0%, #0f172a 100%);
     color: #f1f5f9;
@@ -679,6 +691,7 @@
     .modal-grid { grid-template-columns: 1fr; }
     .mom-summary-grid { grid-template-columns: 1fr; }
     .spend-pills-row { grid-template-columns: 1fr; }
+    .sec-nav-btn { font-size: 12px; padding: 10px 4px; }
   }
 </style>
 </head>
@@ -795,63 +808,69 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="type-toggle" id="typeToggleRow">
-      <button type="button" class="type-btn active inc" id="btnInc" onclick="switchTabWithLoader('Income')">💰 + Income</button>
-      <button type="button" class="type-btn exp" id="btnExp" onclick="switchTabWithLoader('Expense')">💸 - Expense</button>
-      <button type="button" class="type-btn trn" id="btnTrn" onclick="switchTabWithLoader('Transfer')">⇄ Transfer</button>
-      <button type="button" class="type-btn lon" id="btnLon" onclick="switchTabWithLoader('Loan')">🤝 Loan</button>
-    </div>
-
-    <datalist id="sourceList"></datalist>
-    <datalist id="peopleList"></datalist>
-    <datalist id="transferList">
-      <option value="SBI to BOI Transfer">
-      <option value="BOI to SBI Transfer">
-      <option value="UPI Exchange">
-      <option value="Cash Exchange">
-      <option value="ATM Withdrawal">
-      <option value="Cash Deposit">
-    </datalist>
-
-    <form id="txForm">
-      <div id="entriesContainer"></div>
-
-      <div class="action-bar">
-        <button type="button" class="add-row-btn" id="addRowBtn" onclick="addEntryRow()">➕ Add Row (1/5)</button>
-        <button type="submit" class="submit-btn" id="saveBtn">💾 Save Transaction</button>
-      </div>
-    </form>
+  <!-- SEPARATE SECTION NAVIGATION BAR -->
+  <div class="section-nav-bar">
+    <button type="button" class="sec-nav-btn active" id="navBtnEntry" onclick="switchMainSection('Entry', true)">➕ Entry</button>
+    <button type="button" class="sec-nav-btn" id="navBtnInsights" onclick="switchMainSection('Insights', true)">📊 Insights</button>
+    <button type="button" class="sec-nav-btn" id="navBtnHistory" onclick="switchMainSection('History', true)">📜 History</button>
   </div>
 
-  <div class="card hidden" id="loanCard">
-    <div class="section-title">
-      <span>🤝 Pending Loans & Debts</span>
-      <span style="font-size:11px; color:#64748b; font-weight:500;">👆 Click name to view history</span>
+  <!-- SECTION 1: ENTRY & LOANS -->
+  <div id="entrySection" class="section-view-anim">
+    <div class="card">
+      <div class="type-toggle" id="typeToggleRow">
+        <button type="button" class="type-btn active inc" id="btnInc" onclick="switchTabWithLoader('Income')">💰 + Income</button>
+        <button type="button" class="type-btn exp" id="btnExp" onclick="switchTabWithLoader('Expense')">💸 - Expense</button>
+        <button type="button" class="type-btn trn" id="btnTrn" onclick="switchTabWithLoader('Transfer')">⇄ Transfer</button>
+        <button type="button" class="type-btn lon" id="btnLon" onclick="switchTabWithLoader('Loan')">🤝 Loan</button>
+      </div>
+
+      <datalist id="sourceList"></datalist>
+      <datalist id="peopleList"></datalist>
+      <datalist id="transferList">
+        <option value="SBI to BOI Transfer">
+        <option value="BOI to SBI Transfer">
+        <option value="UPI Exchange">
+        <option value="Cash Exchange">
+        <option value="ATM Withdrawal">
+        <option value="Cash Deposit">
+      </datalist>
+
+      <form id="txForm">
+        <div id="entriesContainer"></div>
+
+        <div class="action-bar">
+          <button type="button" class="add-row-btn" id="addRowBtn" onclick="addEntryRow()">➕ Add Row (1/5)</button>
+          <button type="submit" class="submit-btn" id="saveBtn">💾 Save Transaction</button>
+        </div>
+      </form>
     </div>
 
-    <div class="loan-totals">
-      <div class="lt-box rec">
-        <div class="lt-lbl">📥 Total To Receive</div>
-        <div class="lt-amt inc-text" id="totalToReceive">₹0</div>
+    <div class="card hidden" id="loanCard">
+      <div class="section-title">
+        <span>🤝 Pending Loans & Debts</span>
+        <span style="font-size:11px; color:#64748b; font-weight:500;">👆 Click name to view history</span>
       </div>
-      <div class="lt-box pay">
-        <div class="lt-lbl">📤 Total To Pay</div>
-        <div class="lt-amt exp-text" id="totalToPay">₹0</div>
-      </div>
-    </div>
 
-    <div class="person-list" id="personLoanList">
-      <div style="color:#64748b; font-size:13px;">✅ No pending loans.</div>
+      <div class="loan-totals">
+        <div class="lt-box rec">
+          <div class="lt-lbl">📥 Total To Receive</div>
+          <div class="lt-amt inc-text" id="totalToReceive">₹0</div>
+        </div>
+        <div class="lt-box pay">
+          <div class="lt-lbl">📤 Total To Pay</div>
+          <div class="lt-amt exp-text" id="totalToPay">₹0</div>
+        </div>
+      </div>
+
+      <div class="person-list" id="personLoanList">
+        <div style="color:#64748b; font-size:13px;">✅ No pending loans.</div>
+      </div>
     </div>
   </div>
 
-  <button type="button" class="master-more-btn" id="masterMoreBtn" onclick="toggleMoreSection()">
-    <span id="masterBtnTitle">📊 More Insights & History</span>
-    <span class="master-badge" id="masterToggleLabel">▼ Tap to Open</span>
-  </button>
-
-  <div id="moreContent" class="hidden">
+  <!-- SECTION 2: INSIGHTS (CHARTS) -->
+  <div id="insightsSection" class="hidden section-view-anim">
     <div id="chartsWrapper">
       <div class="card">
         <div class="section-title">
@@ -890,7 +909,10 @@
         </div>
       </div>
     </div>
+  </div>
 
+  <!-- SECTION 3: TRANSACTION HISTORY -->
+  <div id="historySection" class="hidden section-view-anim">
     <div class="card" id="historyCard">
       <div class="section-title">
         <span>📜 Transaction History</span>
@@ -1032,28 +1054,183 @@
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnshYN6k7Fj4Whboyvs6ccCYBg4QMHhXJOOJ3fyoZMQydS_WWLAHLldZShwtaCl2XOKA/exec";
   const DEFAULT_PHOTO = "https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2";
   const LOADER_DURATION = 250;
+  const AUTO_LOGOUT_MS = 10 * 60 * 1000; // 10 minutes silent auto logout
 
   let currentAccount = "SBI";
+  let currentSection = "Entry";
   let currentType = "Income";
   let allTransactions = [];
-  let isMoreOpen = false;
   let isBalanceHidden = true;
   let latestBalances = { cash: 0, upi: 0, total: 0 };
   let expenseChartInstance = null;
   let momChartInstance = null;
+  let autoLogoutTimer = null;
+  let isHandlingHashChange = false;
   const MAX_ROWS = 5;
 
   const WEEK_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+  // HASH URL ROUTING & DYNAMIC TAB TITLE (#/SBI/Income, #/BOI/History, etc.)
+  function syncRouteHash(replace = false) {
+    const loginScreen = document.getElementById('loginScreen');
+    if (loginScreen && !loginScreen.classList.contains('hidden')) {
+      document.title = "Ashik's Wallet - Login";
+      if (window.location.hash !== "#/login") {
+        isHandlingHashChange = true;
+        if (replace) {
+          history.replaceState(null, "", "#/login");
+        } else {
+          window.location.hash = "/login";
+        }
+        setTimeout(() => { isHandlingHashChange = false; }, 0);
+      }
+      return;
+    }
+
+    let targetHash = "";
+    if (currentSection === 'Entry') {
+      document.title = `${currentAccount} - ${currentType}`;
+      targetHash = `#/${currentAccount}/${currentType}`;
+    } else if (currentSection === 'Insights') {
+      document.title = `${currentAccount} - Insights`;
+      targetHash = `#/${currentAccount}/Insights`;
+    } else if (currentSection === 'History') {
+      document.title = `${currentAccount} - History`;
+      targetHash = `#/${currentAccount}/History`;
+    } else {
+      document.title = `${currentAccount} - Ashik's Wallet`;
+      targetHash = `#/${currentAccount}`;
+    }
+
+    if (window.location.hash !== targetHash) {
+      isHandlingHashChange = true;
+      if (replace) {
+        history.replaceState(null, "", targetHash);
+      } else {
+        window.location.hash = targetHash.substring(1);
+      }
+      setTimeout(() => { isHandlingHashChange = false; }, 0);
+    }
+  }
+
+  function applyRouteFromHash() {
+    if (isHandlingHashChange) return;
+    const isLoggedIn = !!sessionStorage.getItem("ashik_finance_auth");
+    if (!isLoggedIn) return;
+
+    const rawHash = window.location.hash.replace(/^#\/?/, "");
+    if (!rawHash || rawHash.toLowerCase() === "login") return;
+
+    const parts = rawHash.split("/").filter(Boolean);
+    if (parts.length === 0) return;
+
+    const accCandidate = parts[0].toUpperCase();
+    const targetAccount = (accCandidate === "BOI") ? "BOI" : "SBI";
+    const subCandidate = parts[1] ? parts[1].toLowerCase() : "income";
+
+    let targetSection = "Entry";
+    let targetType = currentType;
+
+    if (subCandidate === "insights") {
+      targetSection = "Insights";
+    } else if (subCandidate === "history") {
+      targetSection = "History";
+    } else if (subCandidate === "income") {
+      targetSection = "Entry";
+      targetType = "Income";
+    } else if (subCandidate === "expense") {
+      targetSection = "Entry";
+      targetType = "Expense";
+    } else if (subCandidate === "transfer") {
+      targetSection = "Entry";
+      targetType = "Transfer";
+    } else if (subCandidate === "loan") {
+      targetSection = "Entry";
+      targetType = "Loan";
+    }
+
+    const accountChanged = (targetAccount !== currentAccount);
+    currentAccount = targetAccount;
+    currentSection = targetSection;
+    currentType = targetType;
+
+    applyAccountModeUI(true);
+    if (accountChanged) {
+      loadData(true);
+    }
+  }
+
+  window.addEventListener('hashchange', applyRouteFromHash);
+
+  // SILENT 10-MINUTE INACTIVITY AUTO-LOGOUT
+  function resetAutoLogoutTimer() {
+    if (autoLogoutTimer) {
+      clearTimeout(autoLogoutTimer);
+    }
+    const isLoggedIn = !!sessionStorage.getItem("ashik_finance_auth");
+    if (isLoggedIn) {
+      autoLogoutTimer = setTimeout(() => {
+        logout(true);
+      }, AUTO_LOGOUT_MS);
+    }
+  }
+
+  ['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+    document.addEventListener(evt, resetAutoLogoutTimer, { passive: true });
+  });
+
+  // SWITCH BETWEEN ENTRY, INSIGHTS, AND HISTORY SECTIONS
+  function switchMainSection(section, withLoader = false, skipHashSync = false) {
+    if (currentSection === section && withLoader) return;
+
+    const executeSwitch = () => {
+      currentSection = section;
+
+      document.getElementById('entrySection').classList.toggle('hidden', section !== 'Entry');
+      document.getElementById('insightsSection').classList.toggle('hidden', section !== 'Insights');
+      document.getElementById('historySection').classList.toggle('hidden', section !== 'History');
+
+      const isBOI = (currentAccount === 'BOI');
+      const navEntry = document.getElementById('navBtnEntry');
+      const navInsights = document.getElementById('navBtnInsights');
+      const navHistory = document.getElementById('navBtnHistory');
+
+      [navEntry, navInsights, navHistory].forEach(btn => {
+        btn.classList.remove('active', 'boi-nav');
+      });
+
+      const activeBtn = section === 'Entry' ? navEntry : (section === 'Insights' ? navInsights : navHistory);
+      activeBtn.classList.add('active');
+      if (isBOI) activeBtn.classList.add('boi-nav');
+
+      if (section === 'Insights') {
+        renderExpenseChart();
+        renderMonthOverMonthChart();
+      } else if (section === 'History') {
+        applyFilter();
+      }
+
+      if (!skipHashSync) {
+        syncRouteHash(false);
+      }
+    };
+
+    if (withLoader) {
+      runWithLoader("⏳ Please wait", LOADER_DURATION, executeSwitch);
+    } else {
+      executeSwitch();
+    }
+  }
+
   function switchBankAccount(account) {
     if (currentAccount === account) return;
     currentAccount = account;
-    applyAccountModeUI();
+    applyAccountModeUI(false);
     loadData(true);
     showToast(account === 'BOI' ? "🏛️ Switched to BOI " : "🏦 Switched to SBI ", "info");
   }
 
-  function applyAccountModeUI() {
+  function applyAccountModeUI(replaceHash = false) {
     const isBOI = (currentAccount === 'BOI');
 
     document.getElementById('bankBtnSBI').classList.toggle('active', !isBOI);
@@ -1096,7 +1273,9 @@
       if (foodBox) foodBox.classList.remove('hidden');
     }
 
-    setType(currentType);
+    switchMainSection(currentSection, false, true);
+    setType(currentType, true);
+    syncRouteHash(replaceHash);
   }
 
   function normalizeDateToISO(dateStr) {
@@ -1339,7 +1518,7 @@
   function switchTabWithLoader(type) {
     if (currentType === type) return;
     runWithLoader("⏳ Please wait", LOADER_DURATION, () => {
-      setType(type);
+      setType(type, false);
     });
   }
 
@@ -1374,47 +1553,6 @@
 
   document.addEventListener('click', enableAutoFullscreen, { once: true });
   document.addEventListener('keydown', enableAutoFullscreen, { once: true });
-
-  function updateMasterButtonLabel() {
-    const titleEl = document.getElementById('masterBtnTitle');
-    const badgeEl = document.getElementById('masterToggleLabel');
-    if (currentType === 'Loan') {
-      titleEl.innerText = `📜 ${currentAccount} Loan Transaction History`;
-    } else {
-      titleEl.innerText = `📊 ${currentAccount} Insights & History`;
-    }
-    badgeEl.innerText = isMoreOpen ? "▲ Tap to Hide" : "▼ Tap to Open";
-  }
-
-  function toggleMoreSection(forceOpen = null) {
-    const targetState = forceOpen !== null ? forceOpen : !isMoreOpen;
-    if (targetState && !isMoreOpen) {
-      runWithLoader("⏳ Please wait", LOADER_DURATION, () => {
-        isMoreOpen = true;
-        document.getElementById('moreContent').classList.remove('hidden');
-        document.getElementById('chartsWrapper').classList.toggle('hidden', currentType === 'Loan');
-        updateMasterButtonLabel();
-        if (currentType !== 'Loan') {
-          renderExpenseChart();
-          renderMonthOverMonthChart();
-        }
-      });
-    } else {
-      isMoreOpen = targetState;
-      const content = document.getElementById('moreContent');
-      if (isMoreOpen) {
-        content.classList.remove('hidden');
-        document.getElementById('chartsWrapper').classList.toggle('hidden', currentType === 'Loan');
-        if (currentType !== 'Loan') {
-          renderExpenseChart();
-          renderMonthOverMonthChart();
-        }
-      } else {
-        content.classList.add('hidden');
-      }
-      updateMasterButtonLabel();
-    }
-  }
 
   function renderExpenseChart() {
     if (typeof Chart === 'undefined') return;
@@ -1666,16 +1804,17 @@
     initTheme();
     populateExpenseMonthSelector();
     setDynamicGreeting();
-    applyAccountModeUI();
     hideLoader();
     const savedAuth = sessionStorage.getItem("ashik_finance_auth");
     if (savedAuth) {
       const authData = JSON.parse(savedAuth);
-      showDashboard(authData.photoUrl || DEFAULT_PHOTO, authData.displayName, null);
+      showDashboard(authData.photoUrl || DEFAULT_PHOTO, authData.displayName, null, true);
+    } else {
+      applyAccountModeUI(true);
     }
   }
 
-  function showDashboard(photoUrl, displayName, initialPayload = null) {
+  function showDashboard(photoUrl, displayName, initialPayload = null, restoreFromHash = false) {
     if (photoUrl) {
       document.getElementById('headerPhoto').src = photoUrl;
       document.getElementById('loginPhoto').src = photoUrl;
@@ -1687,6 +1826,14 @@
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('appDashboard').classList.remove('hidden');
 
+    if (restoreFromHash && window.location.hash && window.location.hash !== "#/login") {
+      applyRouteFromHash();
+    } else {
+      switchMainSection('Entry', false, true);
+      syncRouteHash(true);
+    }
+    resetAutoLogoutTimer();
+
     if (initialPayload) {
       applyPayloadToUI(initialPayload);
     } else {
@@ -1694,11 +1841,16 @@
     }
   }
 
-  function logout() {
+  function logout(isSilent = false) {
+    if (autoLogoutTimer) {
+      clearTimeout(autoLogoutTimer);
+      autoLogoutTimer = null;
+    }
     setDynamicGreeting();
     sessionStorage.removeItem("ashik_finance_auth");
     currentAccount = "SBI";
-    applyAccountModeUI();
+    currentSection = "Entry";
+    currentType = "Income";
     isBalanceHidden = true;
     document.getElementById("privacyBtn").innerText = "🙈";
     document.getElementById("cashBal").innerText = "₹•••••";
@@ -1708,8 +1860,12 @@
     document.getElementById('loginPass').value = "";
     document.getElementById('loginPass').type = "password";
     document.getElementById('loginError').innerText = "";
+    document.getElementById('editModal').classList.add('hidden');
+    document.getElementById('billViewerModal').classList.add('hidden');
+    document.getElementById('forgotModal').classList.add('hidden');
     document.getElementById('appDashboard').classList.add('hidden');
     document.getElementById('loginScreen').classList.remove('hidden');
+    applyAccountModeUI(true);
   }
 
   document.getElementById('loginForm').addEventListener('submit', function(e) {
@@ -1739,13 +1895,14 @@
 
       if (data.status === 'authenticated') {
         currentAccount = "SBI";
-        applyAccountModeUI();
+        currentSection = "Entry";
+        currentType = "Income";
         const finalPhoto = data.photoUrl || DEFAULT_PHOTO;
         sessionStorage.setItem("ashik_finance_auth", JSON.stringify({
           photoUrl: finalPhoto,
           displayName: data.displayName
         }));
-        showDashboard(finalPhoto, data.displayName, data);
+        showDashboard(finalPhoto, data.displayName, data, false);
         showToast("👋 Welcome back, " + (data.displayName || "Ashik") + "!", "success");
       } else {
         errEl.innerText = "❌ " + (data.message || "Invalid Username or Password");
@@ -1994,7 +2151,7 @@
     }
   });
 
-  function setType(type) {
+  function setType(type, skipHashSync = false) {
     currentType = type;
     document.getElementById('btnInc').classList.toggle('active', type === 'Income');
     document.getElementById('btnExp').classList.toggle('active', type === 'Expense');
@@ -2002,22 +2159,12 @@
     document.getElementById('btnLon').classList.toggle('active', type === 'Loan');
 
     const loanCard = document.getElementById('loanCard');
-    const chartsWrapper = document.getElementById('chartsWrapper');
+    loanCard.classList.toggle('hidden', type !== 'Loan');
 
-    if (type === 'Loan') {
-      loanCard.classList.remove('hidden');
-      chartsWrapper.classList.add('hidden');
-    } else {
-      loanCard.classList.add('hidden');
-      chartsWrapper.classList.remove('hidden');
-      if (isMoreOpen) {
-        renderExpenseChart();
-        renderMonthOverMonthChart();
-      }
-    }
-
-    updateMasterButtonLabel();
     updateRowControls();
+    if (!skipHashSync) {
+      syncRouteHash(false);
+    }
 
     const cfg = getRowConfig(type);
     const rows = document.querySelectorAll('#entriesContainer .entry-row');
@@ -2146,22 +2293,17 @@
   }
 
   function filterByPerson(name) {
-    if (!isMoreOpen) {
-      isMoreOpen = true;
-      document.getElementById('moreContent').classList.remove('hidden');
-      document.getElementById('chartsWrapper').classList.toggle('hidden', currentType === 'Loan');
-      updateMasterButtonLabel();
-    }
+    switchMainSection('History', false, false);
     document.getElementById('searchInput').value = name;
     document.getElementById('filterType').value = 'Loan';
     document.getElementById('filterFrom').value = '';
     document.getElementById('filterTo').value = '';
     applyFilter();
-    document.getElementById('historyCard').scrollIntoView({ behavior: 'smooth' });
   }
 
   function quickSettle(name, amount, isReceive) {
-    setType('Loan');
+    switchMainSection('Entry', false, true);
+    setType('Loan', false);
     document.getElementById('entriesContainer').innerHTML = "";
     addEntryRow();
 
