@@ -90,6 +90,56 @@
   .toast.error { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); }
   .toast.info { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); }
 
+  /* LOAN REMINDER TOP BANNER */
+  .reminder-banner {
+    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+    color: #ffffff;
+    padding: 12px 16px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 25px rgba(124, 58, 237, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    animation: toastIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .reminder-banner-content {
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .reminder-banner-title {
+    font-weight: 800;
+    font-size: 13.5px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .reminder-banner-item {
+    font-weight: 600;
+    font-size: 12.5px;
+    opacity: 0.96;
+  }
+  .reminder-close-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #fff;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .reminder-close-btn:hover { background: rgba(255, 255, 255, 0.32); }
+
   .loading-overlay {
     position: fixed;
     inset: 0;
@@ -458,7 +508,7 @@
   
   .grid-top { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin-bottom: 8px; }
   .grid-bottom { display: grid; grid-template-columns: 1.4fr 1fr 1.4fr; gap: 10px; }
-  .bill-upload-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
+  .bill-upload-row, .loan-reminder-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
   .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 
   .action-bar { display: flex; gap: 10px; margin-top: 10px; }
@@ -482,9 +532,16 @@
   .p-name { font-weight: 700; font-size: 14px; color: #0f172a; cursor: pointer; text-decoration: underline dotted #94a3b8; }
   .p-name:hover { color: var(--accent); }
   .p-status { font-size: 11px; font-weight: 600; }
+  .p-reminder-tag { font-size: 10.5px; font-weight: 700; color: #7c3aed; margin-top: 2px; }
   .p-right { display: flex; align-items: center; gap: 10px; }
   .settle-btn { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; padding: 6px 11px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
   .settle-btn:hover { background: #ddd6fe; }
+  .wa-btn { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; padding: 6px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+  .wa-btn:hover { background: #bbf7d0; }
+  .source-input-wrap { display: flex; gap: 6px; align-items: center; }
+  .source-input-wrap input { flex: 1; }
+  .contact-pick-btn { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .contact-pick-btn:hover { background: #dbeafe; }
 
   .print-btn { background: #0f172a; color: #fff; border: none; padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
   .print-btn:hover { background: #1e293b; }
@@ -517,6 +574,7 @@
   .badge { background: #e2e8f0; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; color: #334155; margin-left: 4px; }
   .food-badge { background: #ffedd5; color: #c2410c; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; margin-left: 4px; }
   .loan-badge { background: #ede9fe; color: #6d28d9; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; margin-left: 4px; }
+  .rem-badge { background: #fef3c7; color: #b45309; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; margin-left: 4px; }
   .bill-link-btn { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
   .bill-link-btn:hover { background: #dcfce7; }
 
@@ -656,6 +714,7 @@
   body.dark-theme .lt-box.rec { background: rgba(20, 83, 45, 0.35); border-color: rgba(34, 197, 94, 0.35); }
   body.dark-theme .lt-box.pay { background: rgba(127, 29, 29, 0.35); border-color: rgba(239, 68, 68, 0.35); }
   body.dark-theme .lt-lbl { color: #cbd5e1; }
+  body.dark-theme .p-reminder-tag { color: #c4b5fd; }
 
   .hidden { display: none !important; }
 
@@ -763,6 +822,15 @@
 </div>
 
 <div class="container hidden" id="appDashboard">
+  <!-- LOAN DUE REMINDER BANNER -->
+  <div class="reminder-banner hidden" id="loanReminderBanner">
+    <div class="reminder-banner-content">
+      <div class="reminder-banner-title">🔔 Loan Return Reminder</div>
+      <div id="loanReminderBannerList"></div>
+    </div>
+    <button type="button" class="reminder-close-btn" onclick="dismissReminderBanner()" title="Dismiss">×</button>
+  </div>
+
   <div class="top-header">
     <div class="user-chip">
       <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
@@ -998,7 +1066,7 @@
 
       <div class="modal-group">
         <label id="editModeLabel">💳 Payment Mode</label>
-        <select id="editMode" required></select>
+        <select id="editMode" onchange="toggleEditLoanReminder()" required></select>
       </div>
 
       <div class="modal-grid">
@@ -1010,6 +1078,11 @@
           <label>💵 Amount (₹)</label>
           <input type="number" id="editAmount" step="0.01" min="0.01" required>
         </div>
+      </div>
+
+      <div class="modal-group hidden" id="editReminderGroup">
+        <label>⏰ Return Reminder Date (Optional)</label>
+        <input type="date" id="editReminderDate">
       </div>
 
       <div class="modal-group">
@@ -1054,6 +1127,7 @@
   const DEFAULT_PHOTO = "https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2";
   const LOADER_DURATION = 250;
   const AUTO_LOGOUT_MS = 10 * 60 * 1000; // 10 minutes silent auto logout
+  const REMINDER_STORAGE_KEY = "ashik_loan_reminders_v1";
 
   let currentAccount = "SBI";
   let currentSection = "Entry";
@@ -1065,9 +1139,279 @@
   let momChartInstance = null;
   let autoLogoutTimer = null;
   let isHandlingHashChange = false;
+  let checkReminderOnThisLoad = false;
   const MAX_ROWS = 5;
 
   const WEEK_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  // HAPTIC FEEDBACK (VIBRATION) HELPER
+  function triggerHaptic(pattern = 18) {
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate(pattern);
+      }
+    } catch (e) {}
+  }
+
+  // Global subtle haptic feedback on button taps
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, .btn-small, .print-btn');
+    if (btn && !btn.disabled) {
+      triggerHaptic(14);
+    }
+  }, { passive: true });
+
+  // NOTIFICATION / REMINDER CHIME TONE (Web Audio API)
+  function playReminderTone() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const now = ctx.currentTime;
+      const notes = [880, 1174.66, 1318.51]; // A5 -> D6 -> E6 pleasant chime
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.45);
+      });
+    } catch (e) {}
+  }
+
+  // LOAN REMINDER STORAGE & CHECKER
+  function getStoredLoanReminders() {
+    try {
+      return JSON.parse(localStorage.getItem(REMINDER_STORAGE_KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveStoredLoanReminders(list) {
+    localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function addLoanReminder(account, person, amount, loanDate, reminderDate) {
+    if (!reminderDate || !person) return;
+    const list = getStoredLoanReminders();
+    list.push({
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+      account: account || currentAccount,
+      person: person.trim(),
+      amount: Number(amount) || 0,
+      loanDate: normalizeDateToISO(loanDate),
+      reminderDate: normalizeDateToISO(reminderDate)
+    });
+    saveStoredLoanReminders(list);
+  }
+
+  function updateLoanReminder(account, person, amount, loanDate, reminderDate) {
+    const cleanPerson = String(person || "").trim();
+    const normLoanDate = normalizeDateToISO(loanDate);
+    const list = getStoredLoanReminders();
+    const idx = list.findIndex(r =>
+      r.account === account &&
+      r.person.toLowerCase() === cleanPerson.toLowerCase() &&
+      r.loanDate === normLoanDate
+    );
+    if (!reminderDate) {
+      if (idx > -1) {
+        list.splice(idx, 1);
+        saveStoredLoanReminders(list);
+      }
+      return;
+    }
+    if (idx > -1) {
+      list[idx].amount = Number(amount) || list[idx].amount;
+      list[idx].reminderDate = normalizeDateToISO(reminderDate);
+      saveStoredLoanReminders(list);
+    } else {
+      addLoanReminder(account, cleanPerson, amount, normLoanDate, reminderDate);
+    }
+  }
+
+  function getReminderForTransaction(tx) {
+    if (!tx || tx.type !== 'Loan') return "";
+    const list = getStoredLoanReminders();
+    const cleanPerson = String(tx.source || "").trim().toLowerCase();
+    const normDate = normalizeDateToISO(tx.date);
+    const found = list.find(r =>
+      r.account === currentAccount &&
+      r.person.toLowerCase() === cleanPerson &&
+      r.loanDate === normDate
+    );
+    return found ? found.reminderDate : "";
+  }
+
+  function getActiveReminderForPerson(personName) {
+    const list = getStoredLoanReminders();
+    const key = String(personName || "").trim().toLowerCase();
+    const matches = list
+      .filter(r => r.account === currentAccount && r.person.toLowerCase() === key && r.reminderDate)
+      .sort((a, b) => a.reminderDate.localeCompare(b.reminderDate));
+    return matches.length ? matches[0].reminderDate : "";
+  }
+
+  function removeRemindersForPerson(account, personName) {
+    const key = String(personName || "").trim().toLowerCase();
+    const list = getStoredLoanReminders().filter(r => !(r.account === account && r.person.toLowerCase() === key));
+    saveStoredLoanReminders(list);
+  }
+
+  function dismissReminderBanner() {
+    document.getElementById('loanReminderBanner').classList.add('hidden');
+  }
+
+  function checkAndShowLoanReminders() {
+    const list = getStoredLoanReminders();
+    if (!list.length) return;
+
+    const todayISO = getDateOffsetISO(0);
+    const tomorrowISO = getDateOffsetISO(1);
+
+    // Build pending receivables per account from current transactions if available
+    const pendingMap = {};
+    allTransactions.forEach(item => {
+      if (item.type !== 'Loan') return;
+      const rawName = String(item.source || "").trim();
+      if (!rawName) return;
+      const key = `${currentAccount}::${rawName.toLowerCase()}`;
+      if (!pendingMap[key]) pendingMap[key] = 0;
+      const amt = Number(item.amount) || 0;
+      if (item.mode.startsWith('Gave Loan')) pendingMap[key] += amt;
+      else if (item.mode.startsWith('Loan Returned')) pendingMap[key] -= amt;
+    });
+
+    const dueItems = list.filter(r => {
+      if (r.reminderDate !== todayISO && r.reminderDate !== tomorrowISO) return false;
+      if (r.account === currentAccount) {
+        const key = `${currentAccount}::${r.person.toLowerCase()}`;
+        if (pendingMap[key] !== undefined && pendingMap[key] <= 0.01) {
+          return false; // Already settled
+        }
+      }
+      return true;
+    });
+
+    if (dueItems.length === 0) return;
+
+    const banner = document.getElementById('loanReminderBanner');
+    const listContainer = document.getElementById('loanReminderBannerList');
+
+    listContainer.innerHTML = dueItems.map(item => {
+      const isToday = (item.reminderDate === todayISO);
+      const whenLabel = isToday ? "📅 Due Today" : "⏳ Due Tomorrow (1 day left)";
+      const dParts = getFormattedDateParts(item.reminderDate);
+      return `<div class="reminder-banner-item">• <strong>${item.person}</strong> (${item.account}) — ${formatINR(item.amount)} • ${whenLabel} (${dParts.dmy})</div>`;
+    }).join('');
+
+    banner.classList.remove('hidden');
+    playReminderTone();
+    triggerHaptic([60, 50, 90]);
+  }
+
+  // CONTACT PICKER & WHATSAPP LOAN REMINDER HELPERS
+  const LOAN_PHONES_KEY = "ashik_loan_phones_v1";
+
+  function getStoredLoanPhones() {
+    try {
+      return JSON.parse(localStorage.getItem(LOAN_PHONES_KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveLoanPhone(personName, phone) {
+    if (!personName || !phone) return;
+    const cleanedPhone = String(phone).replace(/[^\d]/g, "");
+    if (!cleanedPhone) return;
+    const map = getStoredLoanPhones();
+    map[String(personName).trim().toLowerCase()] = cleanedPhone;
+    localStorage.setItem(LOAN_PHONES_KEY, JSON.stringify(map));
+  }
+
+  function getLoanPhone(personName) {
+    const map = getStoredLoanPhones();
+    return map[String(personName || "").trim().toLowerCase()] || "";
+  }
+
+  function formatWhatsAppNumber(rawPhone) {
+    let digits = String(rawPhone || "").replace(/[^\d]/g, "");
+    if (!digits) return "";
+    if (digits.length === 10) {
+      digits = "91" + digits;
+    }
+    return digits;
+  }
+
+  async function pickLoanContact(btnEl) {
+    triggerHaptic(18);
+    const row = btnEl.closest('.entry-row');
+    const srcInput = row ? row.querySelector('.f-source') : null;
+    if (!srcInput) return;
+
+    if ('contacts' in navigator && typeof navigator.contacts.select === 'function') {
+      try {
+        const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        if (contacts && contacts.length > 0) {
+          const picked = contacts[0];
+          const pickedName = (picked.name && picked.name.length > 0) ? picked.name[0].trim() : "";
+          const pickedTel = (picked.tel && picked.tel.length > 0) ? picked.tel[0].trim() : "";
+          if (pickedName) {
+            srcInput.value = pickedName;
+            addNameToMemory(pickedName, true);
+          }
+          if (pickedTel && pickedName) {
+            saveLoanPhone(pickedName, pickedTel);
+          }
+          showToast("✅ Contact selected!", "success");
+          return;
+        }
+      } catch (err) {}
+    }
+
+    const manualName = prompt("👤 Contact name enter cheyyuka:");
+    if (manualName && manualName.trim()) {
+      srcInput.value = manualName.trim();
+      addNameToMemory(manualName.trim(), true);
+    }
+    const manualPhone = prompt("📱 WhatsApp number enter cheyyuka (optional):");
+    if (manualPhone && manualPhone.trim() && srcInput.value.trim()) {
+      saveLoanPhone(srcInput.value.trim(), manualPhone.trim());
+    }
+  }
+
+  function sendWhatsAppLoanReminder(personName, amount, remDate) {
+    triggerHaptic([25, 25, 40]);
+    let storedPhone = getLoanPhone(personName);
+    if (!storedPhone) {
+      const entered = prompt(`${personName}-ന്റെ WhatsApp നമ്പർ നൽകുക (ഉദാ: 9876543210):`);
+      if (!entered || !entered.trim()) return;
+      saveLoanPhone(personName, entered.trim());
+      storedPhone = entered.trim();
+    }
+
+    const waPhone = formatWhatsAppNumber(storedPhone);
+    if (!waPhone) {
+      showToast("⚠️ ശരിയായ WhatsApp നമ്പർ നൽകുക", "error");
+      return;
+    }
+
+    const dueText = remDate ? ` (Due Date: ${getFormattedDateParts(remDate).dmy})` : "";
+    const msg = `Hi ${personName}, gentle reminder regarding the pending loan of ${formatINR(amount)}${dueText}. Please let me know once convenient.`;
+    const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  }
 
   // HASH URL ROUTING & DYNAMIC TAB TITLE (#/SBI/Income, #/BOI/History, etc.)
   function syncRouteHash(replace = false) {
@@ -1223,6 +1567,7 @@
 
   function switchBankAccount(account) {
     if (currentAccount === account) return;
+    triggerHaptic([22, 30, 22]);
     currentAccount = account;
     applyAccountModeUI(false);
     loadData(true);
@@ -1358,6 +1703,7 @@
       if (data.status === 'sent' || data.status === 'success') {
         succEl.innerText = "✅ " + (data.message || "Password has been sent to your registered Gmail!");
         succEl.classList.remove('hidden');
+        triggerHaptic([30, 40, 30]);
         showToast("📧 Recovery email sent!", "success");
       } else {
         errEl.innerText = "❌ " + (data.message || "User not found or email not configured.");
@@ -1423,6 +1769,7 @@
   }
 
   function toggleDarkTheme() {
+    triggerHaptic(20);
     const isDark = document.body.classList.toggle("dark-theme");
     localStorage.setItem("ashik_wallet_theme", isDark ? "dark" : "light");
     document.getElementById("themeBtn").innerText = isDark ? "☀️" : "🌙";
@@ -1451,6 +1798,7 @@
   }
 
   function toggleBalancePrivacy() {
+    triggerHaptic(20);
     isBalanceHidden = !isBalanceHidden;
     const btn = document.getElementById("privacyBtn");
     btn.innerText = isBalanceHidden ? "😵" : "😯";
@@ -1797,6 +2145,11 @@
     renderExpenseChart();
     renderMonthOverMonthChart();
     applyFilter();
+
+    if (checkReminderOnThisLoad) {
+      checkReminderOnThisLoad = false;
+      checkAndShowLoanReminders();
+    }
   }
 
   function checkAuthSession() {
@@ -1807,6 +2160,7 @@
     const savedAuth = sessionStorage.getItem("ashik_finance_auth");
     if (savedAuth) {
       const authData = JSON.parse(savedAuth);
+      checkReminderOnThisLoad = true;
       showDashboard(authData.photoUrl || DEFAULT_PHOTO, authData.displayName, null, true);
     } else {
       applyAccountModeUI(true);
@@ -1859,6 +2213,7 @@
     document.getElementById('loginPass').value = "";
     document.getElementById('loginPass').type = "password";
     document.getElementById('loginError').innerText = "";
+    document.getElementById('loanReminderBanner').classList.add('hidden');
     document.getElementById('editModal').classList.add('hidden');
     document.getElementById('billViewerModal').classList.add('hidden');
     document.getElementById('forgotModal').classList.add('hidden');
@@ -1893,9 +2248,11 @@
       btn.disabled = false;
 
       if (data.status === 'authenticated') {
+        triggerHaptic([35, 45, 35]);
         currentAccount = "SBI";
         currentSection = "Entry";
         currentType = "Income";
+        checkReminderOnThisLoad = true;
         const finalPhoto = data.photoUrl || DEFAULT_PHOTO;
         sessionStorage.setItem("ashik_finance_auth", JSON.stringify({
           photoUrl: finalPhoto,
@@ -1904,6 +2261,7 @@
         showDashboard(finalPhoto, data.displayName, data, false);
         showToast("👋 Welcome back, " + (data.displayName || "Ashik") + "!", "success");
       } else {
+        triggerHaptic([80, 40, 80]);
         errEl.innerText = "❌ " + (data.message || "Invalid Username or Password");
       }
     })
@@ -2048,6 +2406,7 @@
     const rowDiv = document.createElement('div');
     rowDiv.className = 'entry-row';
     const showBillUpload = currentType === 'Expense' ? '' : 'hidden';
+    const showLoanReminder = currentType === 'Loan' ? '' : 'hidden';
 
     rowDiv.innerHTML = `
       <div class="entry-header">
@@ -2067,7 +2426,10 @@
       <div class="grid-bottom">
         <div>
           <label class="lbl-source">${cfg.sourceLabel}</label>
-          <input type="text" class="nav-field f-source" list="${cfg.listId}" placeholder="${cfg.sourcePlaceholder}" value="${cfg.sourceDefault}" autocomplete="off" required>
+          <div class="source-input-wrap">
+            <input type="text" class="nav-field f-source" list="${cfg.listId}" placeholder="${cfg.sourcePlaceholder}" value="${cfg.sourceDefault}" autocomplete="off" required>
+            <button type="button" class="contact-pick-btn ${currentType === 'Loan' ? '' : 'hidden'}" onclick="pickLoanContact(this)" title="Pick from Contacts">📇</button>
+          </div>
         </div>
         <div>
           <label>💵 Amount (₹)</label>
@@ -2077,6 +2439,10 @@
           <label>📝 Notes (Enter to Save/Next)</label>
           <input type="text" class="nav-field f-notes" placeholder="Optional notes...">
         </div>
+      </div>
+      <div class="loan-reminder-row ${showLoanReminder}">
+        <label>⏰ Return Reminder Date (Optional)</label>
+        <input type="date" class="f-reminder">
       </div>
       <div class="bill-upload-row ${showBillUpload}">
         <label>📎 Attach Bill / Receipt (JPG or PDF - Optional)</label>
@@ -2130,6 +2496,8 @@
       const row = e.target.closest('.entry-row');
       const val = e.target.value;
       const srcInput = row.querySelector('.f-source');
+      const remRow = row.querySelector('.loan-reminder-row');
+      const remInput = row.querySelector('.f-reminder');
 
       if (currentType === 'Transfer') {
         if (val === 'SBI to BOI') srcInput.value = 'SBI to BOI Transfer';
@@ -2137,6 +2505,11 @@
         else if (val === 'UPI to Cash') srcInput.value = 'UPI Exchange';
         else if (val === 'Cash to UPI') srcInput.value = 'Cash Exchange';
       } else if (currentType === 'Loan') {
+        const isGivingLoan = val.startsWith('Gave Loan');
+        if (remRow) {
+          remRow.classList.toggle('hidden', !isGivingLoan);
+          if (!isGivingLoan && remInput) remInput.value = "";
+        }
         if (val === 'BOI to SBI Self Loan') {
           srcInput.value = 'SBI';
           row.querySelector('.f-amount').focus();
@@ -2171,14 +2544,25 @@
       const modeSelect = row.querySelector('.f-mode');
       const sourceInput = row.querySelector('.f-source');
       const billRow = row.querySelector('.bill-upload-row');
+      const remRow = row.querySelector('.loan-reminder-row');
+      const remInput = row.querySelector('.f-reminder');
       row.querySelector('.lbl-mode').innerText = cfg.modeLabel;
       row.querySelector('.lbl-source').innerText = cfg.sourceLabel;
       modeSelect.innerHTML = cfg.modeOptions;
       sourceInput.setAttribute('list', cfg.listId);
       sourceInput.placeholder = cfg.sourcePlaceholder;
       sourceInput.value = cfg.sourceDefault;
+      const pickBtn = row.querySelector('.contact-pick-btn');
+      if (pickBtn) {
+        pickBtn.classList.toggle('hidden', type !== 'Loan');
+      }
       if (billRow) {
         billRow.classList.toggle('hidden', type !== 'Expense');
+      }
+      if (remRow) {
+        const isGivingLoan = (type === 'Loan' && modeSelect.value.startsWith('Gave Loan'));
+        remRow.classList.toggle('hidden', !isGivingLoan);
+        if (!isGivingLoan && remInput) remInput.value = "";
       }
     });
   }
@@ -2258,6 +2642,8 @@
         activePeople.push(p);
         if (p.net > 0) totalReceive += p.net;
         if (p.net < 0) totalPay += Math.abs(p.net);
+      } else {
+        removeRemindersForPerson(currentAccount, p.displayName);
       }
     });
 
@@ -2275,15 +2661,19 @@
       const absAmt = Math.abs(p.net);
       const statusText = isReceive ? "📥 To Receive" : "📤 To Pay";
       const amtClass = isReceive ? "inc-text" : "exp-text";
+      const remDate = isReceive ? getActiveReminderForPerson(p.displayName) : "";
+      const remHtml = remDate ? `<div class="p-reminder-tag">⏰ Return Reminder: ${getFormattedDateParts(remDate).dmy}</div>` : "";
 
       return `
         <div class="person-item">
           <div>
             <div class="p-name" onclick="filterByPerson('${p.displayName.replace(/'/g, "\\'")}')">👤 ${p.displayName}</div>
             <div class="p-status ${amtClass}">${statusText}</div>
+            ${remHtml}
           </div>
           <div class="p-right">
             <div class="tx-amt ${amtClass}">${formatINR(absAmt)}</div>
+            ${isReceive ? `<button type="button" class="wa-btn" onclick="sendWhatsAppLoanReminder('${p.displayName.replace(/'/g, "\\'")}', ${absAmt}, '${remDate}')">💬 WhatsApp</button>` : ''}
             <button type="button" class="settle-btn" onclick="quickSettle('${p.displayName.replace(/'/g, "\\'")}', ${absAmt}, ${isReceive})">✅ Settle</button>
           </div>
         </div>
@@ -2310,6 +2700,7 @@
     row.querySelector('.f-source').value = name;
     row.querySelector('.f-amount').value = amount;
     row.querySelector('.f-mode').value = isReceive ? "Loan Returned (UPI)" : "Repaid Loan (UPI)";
+    row.querySelector('.f-mode').dispatchEvent(new Event('change', { bubbles: true }));
     row.querySelector('.f-notes').value = "Loan Settlement";
     row.querySelector('.f-mode').focus();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2478,6 +2869,8 @@
         ? `<span class="food-badge">🍔 FOOD</span>` : '';
       const loanTag = (item.type === 'Loan') 
         ? `<span class="loan-badge">🤝 LOAN</span>` : '';
+      const remDate = (item.type === 'Loan' && item.mode.startsWith('Gave Loan')) ? getReminderForTransaction(item) : "";
+      const remTag = remDate ? `<span class="rem-badge">⏰ Due: ${getFormattedDateParts(remDate).dmy}</span>` : '';
       const billBtn = item.billUrl 
         ? `<button type="button" class="bill-link-btn" onclick="openBillViewer('${item.billUrl}', '${item.source.replace(/'/g, "\\'")}')">📎 View / Print Bill</button>` 
         : '';
@@ -2485,7 +2878,7 @@
       return `
         <div class="tx-item">
           <div class="tx-left">
-            <span class="tx-source">${item.source} <span class="badge">${item.mode}</span>${foodTag}${loanTag}</span>
+            <span class="tx-source">${item.source} <span class="badge">${item.mode}</span>${foodTag}${loanTag}${remTag}</span>
             <span class="tx-meta">
               <span>📅 <strong>${dParts.dmy}</strong> ${weekHtml} ${item.notes ? '• 📝 ' + item.notes : ''}</span>
               ${billBtn}
@@ -2729,6 +3122,17 @@
     window.print();
   }
 
+  function toggleEditLoanReminder() {
+    const type = document.getElementById('editType').value;
+    const mode = document.getElementById('editMode').value;
+    const remGroup = document.getElementById('editReminderGroup');
+    const isGivingLoan = (type === 'Loan' && mode.startsWith('Gave Loan'));
+    remGroup.classList.toggle('hidden', !isGivingLoan);
+    if (!isGivingLoan) {
+      document.getElementById('editReminderDate').value = "";
+    }
+  }
+
   function updateEditModeOptions(selectedMode = null) {
     const type = document.getElementById('editType').value;
     const cfg = getRowConfig(type);
@@ -2751,6 +3155,7 @@
       }
       modeSelect.value = selectedMode;
     }
+    toggleEditLoanReminder();
   }
 
   function openEditModal(rowNumber) {
@@ -2765,6 +3170,7 @@
     
     document.getElementById('editSource').value = tx.source;
     document.getElementById('editAmount').value = tx.amount;
+    document.getElementById('editReminderDate').value = getReminderForTransaction(tx);
     document.getElementById('editNotes').value = tx.notes || "";
     document.getElementById('editBillFile').value = "";
 
@@ -2842,7 +3248,13 @@
     e.preventDefault();
     const btn = document.getElementById('updateBtn');
     const editType = document.getElementById('editType').value;
+    const editMode = document.getElementById('editMode').value;
+    const editDate = document.getElementById('editDate').value;
     const editSource = document.getElementById('editSource').value.trim();
+    const editAmount = document.getElementById('editAmount').value;
+    const editReminderDate = (editType === 'Loan' && editMode.startsWith('Gave Loan'))
+      ? document.getElementById('editReminderDate').value
+      : "";
     const editFile = document.getElementById('editBillFile').files[0];
 
     btn.disabled = true;
@@ -2857,11 +3269,11 @@
         action: "edit",
         account: currentAccount,
         rowNumber: document.getElementById('editRowNumber').value,
-        date: document.getElementById('editDate').value,
+        date: editDate,
         type: editType,
-        mode: document.getElementById('editMode').value,
+        mode: editMode,
         source: editSource,
-        amount: document.getElementById('editAmount').value,
+        amount: editAmount,
         notes: document.getElementById('editNotes').value.trim(),
         billBase64: fileData ? fileData.base64 : "",
         billName: fileData ? fileData.name : "",
@@ -2873,7 +3285,11 @@
       hideLoader();
       btn.disabled = false;
       closeEditModal();
+      if (editType === 'Loan') {
+        updateLoanReminder(currentAccount, editSource, editAmount, editDate, editReminderDate);
+      }
       if (data && data.transactions) applyPayloadToUI(data);
+      triggerHaptic([30, 40, 30]);
       showToast("✅ Transaction updated!", "success");
     })
     .catch(err => {
@@ -2885,6 +3301,7 @@
 
   function handleDelete(btn, rowNumber) {
     if (!btn.classList.contains('confirm')) {
+      triggerHaptic(35);
       btn.classList.add('confirm');
       btn.innerText = "⚠️ Sure?";
       setTimeout(() => {
@@ -2911,6 +3328,7 @@
     .then(data => {
       hideLoader();
       if (data && data.transactions) applyPayloadToUI(data);
+      triggerHaptic([45, 30, 45]);
       showToast("🗑️ Entry deleted!", "info");
     })
     .catch(err => {
@@ -2927,24 +3345,38 @@
     const btn = document.getElementById('saveBtn');
     const rows = document.querySelectorAll('#entriesContainer .entry-row');
     const entries = [];
+    const pendingReminders = [];
 
     showLoader("⏳ Saving...");
     btn.disabled = true;
 
     for (const row of rows) {
+      const dateVal = row.querySelector('.f-date').value;
+      const modeVal = row.querySelector('.f-mode').value;
       const sourceVal = row.querySelector('.f-source').value.trim();
       const amountVal = row.querySelector('.f-amount').value;
+      const remInput = row.querySelector('.f-reminder');
+      const remVal = (currentType === 'Loan' && modeVal.startsWith('Gave Loan') && remInput) ? remInput.value : "";
       const billInput = row.querySelector('.f-bill');
       const billFile = (currentType === 'Expense' && billInput && billInput.files[0]) ? billInput.files[0] : null;
 
       if (sourceVal && Number(amountVal) > 0) {
         addNameToMemory(sourceVal, currentType === 'Loan');
+        if (remVal) {
+          pendingReminders.push({
+            account: currentAccount,
+            person: sourceVal,
+            amount: amountVal,
+            loanDate: dateVal,
+            reminderDate: remVal
+          });
+        }
         const fileData = await processBillFile(billFile);
         entries.push({
-          date: row.querySelector('.f-date').value,
+          date: dateVal,
           type: currentType,
           source: sourceVal,
-          mode: row.querySelector('.f-mode').value,
+          mode: modeVal,
           amount: amountVal,
           notes: row.querySelector('.f-notes').value.trim(),
           billBase64: fileData ? fileData.base64 : "",
@@ -2971,11 +3403,13 @@
     .then(res => res.json())
     .then(data => {
       hideLoader();
+      pendingReminders.forEach(r => addLoanReminder(r.account, r.person, r.amount, r.loanDate, r.reminderDate));
       document.getElementById('entriesContainer').innerHTML = "";
       addEntryRow();
       btn.disabled = false;
       updateRowControls();
       if (data && data.transactions) applyPayloadToUI(data);
+      triggerHaptic([30, 45, 30]);
       showToast(`✅ Saved to ${currentAccount}!`, "success");
       const firstSource = document.querySelector('#entriesContainer .f-source');
       if (firstSource) firstSource.focus();
