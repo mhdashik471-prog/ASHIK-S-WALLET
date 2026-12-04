@@ -1395,7 +1395,7 @@
     triggerHaptic([25, 25, 40]);
     let storedPhone = getLoanPhone(personName);
     if (!storedPhone) {
-      const entered = prompt(`${personName}-ന്റെ WhatsApp നമ്പർ നൽകുക (ഉദാ: 9876543210):`);
+      const entered = prompt(`${personName}-s WhatsApp Number ?`);
       if (!entered || !entered.trim()) return;
       saveLoanPhone(personName, entered.trim());
       storedPhone = entered.trim();
