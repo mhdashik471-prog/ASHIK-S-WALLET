@@ -723,13 +723,140 @@
   body.dark-theme .lt-lbl { color: #cbd5e1; }
   body.dark-theme .p-reminder-tag { color: #c4b5fd; }
 
+  /* NOTIFICATION CENTER BELL & DRAWER */
+  .notif-bell-btn {
+    position: relative;
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .notif-bell-btn:hover { background: #e2e8f0; transform: translateY(-1px); }
+  .notif-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
+  }
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #0f172a;
+    cursor: pointer;
+    padding: 4px 8px 4px 4px;
+    border-radius: 10px;
+    transition: background 0.15s;
+  }
+  .user-chip:hover { background: rgba(37, 99, 235, 0.08); }
+  .notif-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .notif-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .notif-item.success { border-left-color: #16a34a; }
+  .notif-item.error { border-left-color: #dc2626; }
+  .notif-item.reminder { border-left-color: #7c3aed; background: #faf5ff; }
+  .notif-item-msg { font-weight: 700; color: #0f172a; }
+  .notif-item-time { font-size: 10.5px; color: #64748b; font-weight: 600; }
+
+  .settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  .settings-row-info { flex: 1; }
+  .settings-row-title { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+  .settings-row-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #cbd5e1;
+    transition: .25s;
+    border-radius: 26px;
+  }
+  .toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .25s;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .toggle-switch input:checked + .toggle-slider { background-color: #2563eb; }
+  .toggle-switch input:checked + .toggle-slider:before { transform: translateX(20px); }
+
+  body.dark-theme .notif-bell-btn,
+  body.dark-theme .settings-row,
+  body.dark-theme .notif-item {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #f8fafc;
+  }
+  body.dark-theme .notif-item-msg,
+  body.dark-theme .settings-row-title { color: #f8fafc; }
+  body.dark-theme .notif-item.reminder { background: rgba(88, 28, 135, 0.32); }
+
   .hidden { display: none !important; }
 
   #printArea { display: none; }
 
   @media print {
     body { background: #fff !important; background-image: none !important; color: #000 !important; padding: 0; margin: 0; display: block; }
-    #loginScreen, #appDashboard, #editModal, #billViewerModal, #forgotModal, #loadingOverlay, #toastContainer { display: none !important; }
+    #loginScreen, #appDashboard, #editModal, #billViewerModal, #forgotModal, #notifCenterModal, #profileSettingsModal, #loadingOverlay, #toastContainer { display: none !important; }
     #printArea {
       display: block !important;
       width: 100%;
@@ -839,14 +966,17 @@
   </div>
 
   <div class="top-header">
-    <div class="user-chip">
+    <div class="user-chip" onclick="openProfileSettings()" title="Open Profile & Settings">
       <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
       <span id="headerName">💼 Ashik's Wallet</span>
+      <span style="font-size:12px; opacity:0.65;">⚙️</span>
     </div>
     <div class="header-actions">
       <button type="button" class="icon-pill-btn" id="privacyBtn" onclick="toggleBalancePrivacy()" title="Show/Hide Balances">🙈</button>
-      <button type="button" class="icon-pill-btn" id="themeBtn" onclick="toggleDarkTheme()" title="Switch Light/Dark Theme">🌙</button>
-      <button type="button" class="logout-btn" onclick="logout()">🚪 Logout</button>
+      <button type="button" class="notif-bell-btn" id="notifBellBtn" onclick="openNotifCenter()" title="Notification Center">
+        🔔
+        <span class="notif-badge hidden" id="notifBadge">0</span>
+      </button>
     </div>
   </div>
 
@@ -1127,6 +1257,68 @@
   </div>
 </div>
 
+<div class="modal-backdrop hidden" id="notifCenterModal">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-header">
+      <h3>🔔 Notification Center</h3>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="btn-small" onclick="clearAllNotifications()">🗑️ Clear All</button>
+        <button type="button" class="close-modal" onclick="closeNotifCenter()">×</button>
+      </div>
+    </div>
+    <div class="notif-list" id="notifCenterList">
+      <div style="color:#64748b; font-size:13px; text-align:center; padding:18px 0;">🔕 No notifications yet.</div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="cancel-btn" onclick="closeNotifCenter()">✖️ Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="profileSettingsModal">
+  <div class="modal-box" style="max-width: 430px;">
+    <div class="modal-header">
+      <h3>⚙️ Profile & Settings</h3>
+      <button type="button" class="close-modal" onclick="closeProfileSettings()">×</button>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-row-info">
+        <div class="settings-row-title" id="themeSettingTitle">🌙 Dark / Night Theme</div>
+        <div class="settings-row-sub">Switch between Light and Dark mode</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="darkThemeToggle" onchange="toggleDarkTheme()">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="settings-row">
+      <div class="settings-row-info">
+        <div class="settings-row-title">⏰ Daily Entry Reminder</div>
+        <div class="settings-row-sub">Get a daily notification to enter today's expenses</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="dailyReminderToggle" onchange="onDailyReminderToggle()">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="settings-row hidden" id="dailyReminderTimeRow">
+      <div class="settings-row-info">
+        <div class="settings-row-title">🕒 Daily Reminder Time</div>
+        <div class="settings-row-sub">Choose when to receive daily entry reminder</div>
+      </div>
+      <input type="time" id="dailyReminderTimeInput" value="21:00" onchange="saveDailyReminderTime()" style="width:auto; font-weight:700;">
+    </div>
+
+    <div class="modal-actions" style="flex-direction:column; gap:8px; margin-top:16px;">
+      <button type="button" class="logout-btn" style="width:100%; padding:12px; font-size:14px; border-radius:10px;" onclick="closeProfileSettings(); logout();">🚪 Logout</button>
+      <button type="button" class="cancel-btn" onclick="closeProfileSettings()">✖️ Close</button>
+    </div>
+  </div>
+</div>
+
 <div id="printArea"></div>
 
 <script>
@@ -1312,17 +1504,15 @@
 
     if (dueItems.length === 0) return;
 
-    const banner = document.getElementById('loanReminderBanner');
-    const listContainer = document.getElementById('loanReminderBannerList');
-
-    listContainer.innerHTML = dueItems.map(item => {
+    dueItems.forEach(item => {
       const isToday = (item.reminderDate === todayISO);
       const whenLabel = isToday ? "📅 Due Today" : "⏳ Due Tomorrow (1 day left)";
       const dParts = getFormattedDateParts(item.reminderDate);
-      return `<div class="reminder-banner-item">• <strong>${item.person}</strong> (${item.account}) — ${formatINR(item.amount)} • ${whenLabel} (${dParts.dmy})</div>`;
-    }).join('');
-
-    banner.classList.remove('hidden');
+      addNotificationToCenter(
+        `🔔 Loan Return Reminder: ${item.person} (${item.account}) — ${formatINR(item.amount)} • ${whenLabel} (${dParts.dmy})`,
+        "reminder"
+      );
+    });
     playReminderTone();
     triggerHaptic([60, 50, 90]);
   }
@@ -1361,56 +1551,76 @@
     return digits;
   }
 
+  async function selectContactFromPhone() {
+    if ('contacts' in navigator && navigator.contacts && typeof navigator.contacts.select === 'function') {
+      try {
+        const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        if (contacts && contacts.length > 0) {
+          const picked = contacts[0];
+          const name = (picked.name && picked.name.length > 0) ? String(picked.name[0]).trim() : "";
+          const tel = (picked.tel && picked.tel.length > 0) ? String(picked.tel[0]).trim() : "";
+          return { supported: true, cancelled: false, name, tel };
+        }
+        return { supported: true, cancelled: true, name: "", tel: "" };
+      } catch (err) {
+        return { supported: true, cancelled: true, name: "", tel: "" };
+      }
+    }
+    return { supported: false, cancelled: false, name: "", tel: "" };
+  }
+
   async function pickLoanContact(btnEl) {
     triggerHaptic(18);
     const row = btnEl.closest('.entry-row');
     const srcInput = row ? row.querySelector('.f-source') : null;
     if (!srcInput) return;
 
-    if ('contacts' in navigator && typeof navigator.contacts.select === 'function') {
-      try {
-        const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
-        if (contacts && contacts.length > 0) {
-          const picked = contacts[0];
-          const pickedName = (picked.name && picked.name.length > 0) ? picked.name[0].trim() : "";
-          const pickedTel = (picked.tel && picked.tel.length > 0) ? picked.tel[0].trim() : "";
-          if (pickedName) {
-            srcInput.value = pickedName;
-            addNameToMemory(pickedName, true);
-          }
-          if (pickedTel && pickedName) {
-            saveLoanPhone(pickedName, pickedTel);
-          }
-          showToast("✅ Contact selected!", "success");
-          return;
-        }
-      } catch (err) {}
+    const result = await selectContactFromPhone();
+    if (result.supported) {
+      if (result.cancelled) return;
+      if (result.name) {
+        srcInput.value = result.name;
+        addNameToMemory(result.name, true);
+      }
+      if (result.tel && result.name) {
+        saveLoanPhone(result.name, result.tel);
+        showToast(`✅ ${result.name} (${result.tel}) selected!`, "success");
+      } else if (result.name) {
+        showToast(`✅ ${result.name} selected!`, "success");
+      }
+      return;
     }
 
-    const manualName = prompt("👤 Contact name enter cheyyuka:");
-    if (manualName && manualName.trim()) {
-      srcInput.value = manualName.trim();
-      addNameToMemory(manualName.trim(), true);
-    }
-    const manualPhone = prompt("📱 WhatsApp number enter cheyyuka (optional):");
-    if (manualPhone && manualPhone.trim() && srcInput.value.trim()) {
-      saveLoanPhone(srcInput.value.trim(), manualPhone.trim());
-    }
+    showToast("⚠️ ഫോണിലെ Chrome ബ്രൗസറിൽ തുറന്നാലേ നേരിട്ട് Contact List തുറക്കുകയുള്ളൂ. താഴെ പേര് ടൈപ്പ് ചെയ്യാം.", "info");
+    srcInput.focus();
   }
 
-  function sendWhatsAppLoanReminder(personName, amount, remDate) {
+  async function sendWhatsAppLoanReminder(personName, amount, remDate) {
     triggerHaptic([25, 25, 40]);
     let storedPhone = getLoanPhone(personName);
+
     if (!storedPhone) {
-      const entered = prompt(`${personName}-s WhatsApp Number ?`);
-      if (!entered || !entered.trim()) return;
-      saveLoanPhone(personName, entered.trim());
-      storedPhone = entered.trim();
+      const result = await selectContactFromPhone();
+      if (result.supported) {
+        if (result.cancelled) return;
+        if (result.tel) {
+          saveLoanPhone(personName, result.tel);
+          storedPhone = result.tel;
+        } else {
+          showToast("⚠️ തിരഞ്ഞെടുത്ത കോൺടാക്റ്റിൽ ഫോൺ നമ്പർ ഇല്ല!", "error");
+          return;
+        }
+      } else {
+        const entered = prompt(`${personName}-ന്റെ WhatsApp നമ്പർ നൽകുക (ഉദാ: 9876543210):`);
+        if (!entered || !entered.trim()) return;
+        saveLoanPhone(personName, entered.trim());
+        storedPhone = entered.trim();
+      }
     }
 
     const waPhone = formatWhatsAppNumber(storedPhone);
     if (!waPhone) {
-      showToast("⚠️ ശരിയായ WhatsApp നമ്പർ നൽകുക", "error");
+      showToast("⚠️ ശരിയായ WhatsApp നമ്പർ ലഭ്യമല്ല", "error");
       return;
     }
 
@@ -1679,6 +1889,8 @@
 
   function closeForgotModal() {
     document.getElementById('forgotModal').classList.add('hidden');
+    document.getElementById('notifCenterModal').classList.add('hidden');
+    document.getElementById('profileSettingsModal').classList.add('hidden');
   }
 
   document.getElementById('forgotForm').addEventListener('submit', function(e) {
@@ -1753,33 +1965,220 @@
     }
   }
 
-  function showToast(message, type = "success") {
-    const container = document.getElementById('toastContainer');
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.innerText = message;
-    container.appendChild(toast);
+  const NOTIF_CENTER_KEY = "ashik_notif_center_v1";
+  const DAILY_REM_KEY = "ashik_daily_entry_reminder_v1";
+  let dailyReminderTimer = null;
 
-    setTimeout(() => {
-      toast.style.animation = "toastOut 0.3s ease forwards";
-      setTimeout(() => toast.remove(), 300);
-    }, 2800);
+  function getNotificationItems() {
+    try {
+      return JSON.parse(localStorage.getItem(NOTIF_CENTER_KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveNotificationItems(items) {
+    localStorage.setItem(NOTIF_CENTER_KEY, JSON.stringify(items.slice(0, 50)));
+  }
+
+  function updateNotifBadge() {
+    const badge = document.getElementById('notifBadge');
+    if (!badge) return;
+    const unreadCount = getNotificationItems().filter(n => !n.read).length;
+    if (unreadCount > 0) {
+      badge.innerText = unreadCount > 99 ? "99+" : String(unreadCount);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  function renderNotificationCenter() {
+    const listEl = document.getElementById('notifCenterList');
+    if (!listEl) return;
+    const items = getNotificationItems();
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="color:#64748b; font-size:13px; text-align:center; padding:18px 0;">🔕 No notifications yet.</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map(n => `
+      <div class="notif-item ${n.type || 'info'}">
+        <div class="notif-item-msg">${n.message}</div>
+        <div class="notif-item-time">🕒 ${n.time}</div>
+      </div>
+    `).join('');
+  }
+
+  function addNotificationToCenter(message, type = "info") {
+    const now = new Date();
+    const dParts = getFormattedDateParts(getTodayISO());
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const items = getNotificationItems();
+    items.unshift({
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      message: message,
+      type: type,
+      time: `${dParts.dmy} • ${timeStr}`,
+      read: false
+    });
+    saveNotificationItems(items);
+    updateNotifBadge();
+    renderNotificationCenter();
+  }
+
+  // Route all popups/toasts directly into the Notification Center
+  function showToast(message, type = "success") {
+    addNotificationToCenter(message, type);
+  }
+
+  function openNotifCenter() {
+    const items = getNotificationItems().map(n => ({ ...n, read: true }));
+    saveNotificationItems(items);
+    updateNotifBadge();
+    renderNotificationCenter();
+    document.getElementById('notifCenterModal').classList.remove('hidden');
+  }
+
+  function closeNotifCenter() {
+    document.getElementById('notifCenterModal').classList.add('hidden');
+  }
+
+  function clearAllNotifications() {
+    saveNotificationItems([]);
+    updateNotifBadge();
+    renderNotificationCenter();
+  }
+
+  function openProfileSettings() {
+    const isDark = document.body.classList.contains('dark-theme');
+    const themeToggle = document.getElementById('darkThemeToggle');
+    if (themeToggle) themeToggle.checked = isDark;
+    loadDailyReminderSettingsUI();
+    document.getElementById('profileSettingsModal').classList.remove('hidden');
+  }
+
+  function closeProfileSettings() {
+    document.getElementById('profileSettingsModal').classList.add('hidden');
+  }
+
+  // DAILY ENTRY REMINDER SETTINGS & NOTIFICATION TRIGGER
+  function getDailyReminderConfig() {
+    try {
+      return JSON.parse(localStorage.getItem(DAILY_REM_KEY) || '{"enabled":false,"time":"21:00","lastNotifiedDate":""}');
+    } catch (e) {
+      return { enabled: false, time: "21:00", lastNotifiedDate: "" };
+    }
+  }
+
+  function saveDailyReminderConfig(cfg) {
+    localStorage.setItem(DAILY_REM_KEY, JSON.stringify(cfg));
+  }
+
+  function loadDailyReminderSettingsUI() {
+    const cfg = getDailyReminderConfig();
+    const toggle = document.getElementById('dailyReminderToggle');
+    const timeRow = document.getElementById('dailyReminderTimeRow');
+    const timeInput = document.getElementById('dailyReminderTimeInput');
+    if (toggle) toggle.checked = !!cfg.enabled;
+    if (timeInput) timeInput.value = cfg.time || "21:00";
+    if (timeRow) timeRow.classList.toggle('hidden', !cfg.enabled);
+  }
+
+  async function onDailyReminderToggle() {
+    const toggle = document.getElementById('dailyReminderToggle');
+    const enabled = toggle ? toggle.checked : false;
+    const cfg = getDailyReminderConfig();
+    cfg.enabled = enabled;
+    if (!cfg.time) cfg.time = "21:00";
+    saveDailyReminderConfig(cfg);
+    loadDailyReminderSettingsUI();
+
+    if (enabled && "Notification" in window && Notification.permission === "default") {
+      try {
+        await Notification.requestPermission();
+      } catch (e) {}
+    }
+    if (enabled) {
+      addNotificationToCenter(`⏰ Daily entry reminder set for ${cfg.time}`, "info");
+    } else {
+      addNotificationToCenter("🔕 Daily entry reminder turned off", "info");
+    }
+  }
+
+  function saveDailyReminderTime() {
+    const timeInput = document.getElementById('dailyReminderTimeInput');
+    const cfg = getDailyReminderConfig();
+    cfg.time = timeInput ? timeInput.value : "21:00";
+    cfg.lastNotifiedDate = ""; // Allow re-triggering if new time is later today
+    saveDailyReminderConfig(cfg);
+    addNotificationToCenter(`🕒 Daily entry reminder time updated to ${cfg.time}`, "info");
+  }
+
+  function triggerDailyEntryNotification(timeStr) {
+    const msg = `📝 Daily Reminder (${timeStr}): Don't forget to enter today's income & expenses in P tracker!`;
+    addNotificationToCenter(msg, "reminder");
+    playReminderTone();
+    triggerHaptic([50, 40, 80]);
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification("P tracker - Daily Entry Reminder", {
+              body: "Don't forget to record today's income & expenses!",
+              icon: "./icon-512.png",
+              badge: "./icon-512.png"
+            });
+          }).catch(() => {});
+        } else {
+          new Notification("P tracker - Daily Entry Reminder", {
+            body: "Don't forget to record today's income & expenses!",
+            icon: "./icon-512.png"
+          });
+        }
+      } catch (e) {}
+    }
+  }
+
+  function startDailyEntryReminderWatcher() {
+    if (dailyReminderTimer) clearInterval(dailyReminderTimer);
+    const checkNow = () => {
+      const cfg = getDailyReminderConfig();
+      if (!cfg.enabled || !cfg.time) return;
+      const now = new Date();
+      const todayISO = getDateOffsetISO(0);
+      if (cfg.lastNotifiedDate === todayISO) return;
+
+      const [hh, mm] = cfg.time.split(':').map(n => parseInt(n, 10));
+      if (isNaN(hh) || isNaN(mm)) return;
+
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      const targetMinutes = hh * 60 + mm;
+
+      if (currentMinutes >= targetMinutes) {
+        cfg.lastNotifiedDate = todayISO;
+        saveDailyReminderConfig(cfg);
+        triggerDailyEntryNotification(cfg.time);
+      }
+    };
+    checkNow();
+    dailyReminderTimer = setInterval(checkNow, 20000);
   }
 
   function initTheme() {
     const savedTheme = localStorage.getItem("ashik_wallet_theme");
-    if (savedTheme === "dark") {
-      document.body.classList.add("dark-theme");
-      const btn = document.getElementById("themeBtn");
-      if (btn) btn.innerText = "☀️";
-    }
+    const isDark = (savedTheme === "dark");
+    document.body.classList.toggle("dark-theme", isDark);
+    const toggle = document.getElementById("darkThemeToggle");
+    if (toggle) toggle.checked = isDark;
   }
 
   function toggleDarkTheme() {
     triggerHaptic(20);
     const isDark = document.body.classList.toggle("dark-theme");
     localStorage.setItem("ashik_wallet_theme", isDark ? "dark" : "light");
-    document.getElementById("themeBtn").innerText = isDark ? "☀️" : "🌙";
+    const toggle = document.getElementById("darkThemeToggle");
+    if (toggle) toggle.checked = isDark;
     showToast(isDark ? "🌙 Night Mode Enabled" : "☀️ Day Mode Enabled", "info");
   }
 
@@ -2161,6 +2560,8 @@
 
   function checkAuthSession() {
     initTheme();
+    updateNotifBadge();
+    startDailyEntryReminderWatcher();
     populateExpenseMonthSelector();
     setDynamicGreeting();
     hideLoader();
